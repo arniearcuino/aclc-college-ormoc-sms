@@ -23,7 +23,7 @@ const MIME_TYPES = {
   '.sql': 'text/plain; charset=utf-8'
 };
 
-const CLEAN_ROUTES = new Set(['/', '/dashboard', '/registrar', '/aclc']);
+const CLEAN_ROUTES = new Set(['/', '/dashboard', '/registrar', '/aclc', '/aclc_college_ormoc_sms']);
 
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);

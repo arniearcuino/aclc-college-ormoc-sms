@@ -97,7 +97,7 @@
     if (items.length === 0) {
       badge.classList.add('hidden');
       badge.textContent = '0';
-      list.innerHTML = ACLC.utils.emptyCatHtml('No alerts yet. Connect Gmail in .env to auto-sync.');
+      list.innerHTML = ACLC.utils.emptyCatHtml('No alerts yet.');
     } else {
       badge.classList.remove('hidden');
       badge.textContent = String(items.length);
@@ -110,12 +110,144 @@
     }
   }
 
+  function formatNameFromEmail(email) {
+    const local = String(email || '').split('@')[0] || 'Registrar';
+    return local
+      .split(/[._-]+/)
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+      .join(' ') || 'Registrar';
+  }
+
+  function pickAvatarForEmail(email) {
+    const str = String(email || 'registrar');
+    let hash = 0;
+    for (let i = 0; i < str.length; i += 1) {
+      hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return `assets/avatars/avatar-${(hash % 5) + 1}.png`;
+  }
+
+  const PH_HOLIDAYS = {
+    '01-01': 'Happy New Year',
+    '02-25': 'Happy EDSA People Power Day',
+    '04-09': 'Happy Araw ng Kagitingan',
+    '05-01': 'Happy Labor Day',
+    '06-12': 'Happy Independence Day',
+    '08-21': 'Happy Ninoy Aquino Day',
+    '11-01': 'Blessed All Saints\' Day',
+    '11-30': 'Happy Bonifacio Day',
+    '12-25': 'Merry Christmas',
+    '12-30': 'Happy Rizal Day',
+    '12-31': 'Happy New Year\'s Eve'
+  };
+
+  function getGreetingTheme(now) {
+    const d = now || new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const holiday = PH_HOLIDAYS[`${mm}-${dd}`];
+    if (holiday) {
+      return {
+        phrase: holiday,
+        textColor: '#991B1B',
+        outlineColor: '#1E293B',
+        skyGlow: 'radial-gradient(ellipse 62% 88% at 50% 42%, rgba(200, 35, 51, 0.38) 0%, rgba(250, 204, 21, 0.24) 48%, transparent 78%)'
+      };
+    }
+
+    const mins = d.getHours() * 60 + d.getMinutes();
+    if (mins >= 300 && mins < 690) {
+      // 5:00 AM – 11:29 AM (Morning: warm yellow sunrise emanating behind building)
+      return {
+        phrase: 'Good morning',
+        textColor: '#0A1D42',
+        outlineColor: '#1E293B',
+        skyGlow: 'radial-gradient(ellipse 62% 88% at 50% 42%, rgba(250, 204, 21, 0.58) 0%, rgba(254, 240, 138, 0.28) 48%, transparent 78%)'
+      };
+    }
+    if (mins >= 690 && mins < 810) {
+      // 11:30 AM – 1:29 PM (Noon: bright amber-orange light emanating behind building)
+      return {
+        phrase: 'Good noon',
+        textColor: '#0A1D42',
+        outlineColor: '#1E293B',
+        skyGlow: 'radial-gradient(ellipse 62% 88% at 50% 42%, rgba(249, 115, 22, 0.50) 0%, rgba(254, 215, 170, 0.26) 48%, transparent 78%)'
+      };
+    }
+    if (mins >= 810 && mins < 1050) {
+      // 1:30 PM – 5:29 PM (Afternoon: sunset orange-red light emanating behind building)
+      return {
+        phrase: 'Good afternoon',
+        textColor: '#0A1D42',
+        outlineColor: '#1E293B',
+        skyGlow: 'radial-gradient(ellipse 62% 88% at 50% 42%, rgba(220, 38, 38, 0.44) 0%, rgba(249, 115, 22, 0.26) 48%, transparent 78%)'
+      };
+    }
+    // 5:30 PM – 4:59 AM (Evening / Night: deep dark/black twilight emanating behind building)
+    return {
+      phrase: mins >= 1260 || mins < 300 ? 'Good night' : 'Good evening',
+      textColor: '#0A1D42',
+      outlineColor: '#0F172A',
+      skyGlow: 'radial-gradient(ellipse 64% 90% at 50% 42%, rgba(15, 23, 42, 0.54) 0%, rgba(30, 41, 59, 0.24) 50%, transparent 80%)'
+    };
+  }
+
+  ACLC.simulatedTimeMode = ACLC.simulatedTimeMode || 'auto';
+
+  function getSimulatedDate() {
+    const mode = ACLC.simulatedTimeMode || 'auto';
+    if (mode === 'morning') return new Date(2025, 4, 20, 8, 30);
+    if (mode === 'noon') return new Date(2025, 4, 20, 12, 15);
+    if (mode === 'afternoon') return new Date(2025, 4, 20, 15, 0);
+    if (mode === 'night') return new Date(2025, 4, 20, 21, 0);
+    if (mode === 'holiday') return new Date(2025, 11, 25, 10, 0);
+    return new Date();
+  }
+
+  function applyRegistrarIdentity(email, explicitName) {
+    const displayName = (explicitName && String(explicitName).trim()) || (email ? formatNameFromEmail(email) : 'Registrar');
+    const theme = getGreetingTheme(getSimulatedDate());
+
+    const skyEl = document.getElementById('campusSkyGlow');
+    const greetEl = document.getElementById('greetingHeading');
+    const labelEl = document.getElementById('profileNameLabel');
+    const dropNameEl = document.getElementById('profileDropdownName');
+    const emailEl = document.getElementById('profileEmailLabel');
+    const avatarEl = document.getElementById('profileAvatarImg');
+
+    if (skyEl) skyEl.style.background = theme.skyGlow;
+
+    if (greetEl) {
+      greetEl.textContent = `${theme.phrase}, ${displayName}`;
+      greetEl.style.color = theme.textColor;
+    }
+    if (labelEl) labelEl.textContent = displayName;
+    if (dropNameEl) dropNameEl.textContent = displayName;
+    if (emailEl && email) emailEl.textContent = email;
+    if (avatarEl && email) avatarEl.src = pickAvatarForEmail(email);
+  }
+
+  ACLC.applySimulatedTime = function (mode) {
+    ACLC.simulatedTimeMode = mode || 'auto';
+    const savedUser = typeof global.sessionStorage !== 'undefined' ? global.sessionStorage.getItem('aclc_registrar_user') : '';
+    const savedName = typeof global.sessionStorage !== 'undefined' ? global.sessionStorage.getItem('aclc_registrar_name') : '';
+    applyRegistrarIdentity(savedUser || '', savedName || (savedUser ? '' : 'Registrar'));
+  };
+
   function initLoginGate() {
     const gate = document.getElementById('loginGate');
     const form = document.getElementById('loginForm');
     if (!gate || !form) return;
     const authRequired = !ACLC.env || ACLC.env.AUTH_REQUIRED !== false;
-    const authedUser = typeof global.sessionStorage !== 'undefined' ? global.sessionStorage.getItem('aclc_registrar_user') : 'Registrar Admin';
+    const authedUser = typeof global.sessionStorage !== 'undefined' ? global.sessionStorage.getItem('aclc_registrar_user') : 'registrar@aclc-ormoc.edu.ph';
+    const authedName = typeof global.sessionStorage !== 'undefined' ? global.sessionStorage.getItem('aclc_registrar_name') : '';
+
+    if (authedUser) {
+      applyRegistrarIdentity(authedUser, authedName);
+    } else {
+      applyRegistrarIdentity('', 'Registrar');
+    }
 
     if (authRequired && !authedUser) {
       gate.classList.remove('hidden');
@@ -129,6 +261,7 @@
       const errEl = document.getElementById('loginError');
       if (!user || !pass) return;
 
+      let resolvedName = '';
       if (ACLC.env && ACLC.env.hasSupabaseAuth && ACLC.env.hasSupabaseAuth()) {
         try {
           const res = await fetch(`${ACLC.env.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
@@ -144,6 +277,7 @@
             if (errEl) { errEl.textContent = data.error_description || data.msg || 'Invalid Supabase email or password.'; errEl.classList.remove('hidden'); }
             return;
           }
+          resolvedName = (data.user && data.user.user_metadata && data.user.user_metadata.full_name) || '';
           if (typeof global.sessionStorage !== 'undefined') {
             global.sessionStorage.setItem('aclc_supabase_token', data.access_token);
           }
@@ -170,10 +304,18 @@
 
       if (typeof global.sessionStorage !== 'undefined') {
         global.sessionStorage.setItem('aclc_registrar_user', user);
+        // Store a lightweight non-plaintext signature so Danger Zone can verify the admin password
+        let h = 2166136261;
+        for (let i = 0; i < pass.length; i++) { h ^= pass.charCodeAt(i); h = Math.imul(h, 16777619); }
+        global.sessionStorage.setItem('aclc_registrar_pass_sig', (h >>> 0).toString(16));
+        if (resolvedName) global.sessionStorage.setItem('aclc_registrar_name', resolvedName);
       }
-      gate.classList.add('hidden');
-      gate.classList.remove('flex');
-      ACLC.motion.showToast(`Signed in as ${user}`);
+      applyRegistrarIdentity(user, resolvedName);
+      ACLC.motion.playLogoLoader('Signing in...', () => {
+        gate.classList.add('hidden');
+        gate.classList.remove('flex');
+        ACLC.motion.showToast(`Signed in as ${formatNameFromEmail(user)}`);
+      });
     });
   }
 
@@ -206,7 +348,7 @@
       if (topic === 'notifications') {
         renderNotifications();
       }
-      if (topic === 'applications' || topic === 'payments' || topic === 'settings' || topic === 'search' || topic === 'import' || topic === 'calendar') {
+      if (topic === 'applications' || topic === 'payments' || topic === 'settings' || topic === 'search' || topic === 'import' || topic === 'calendar' || topic === 'courses' || topic === 'faculty' || topic === 'attendance' || topic === 'grades') {
         if (state.activeNav === 'Overview') {
           ACLC.panels.Overview.render();
           ACLC.panels.Overview.renderChart(state.selectedYearChart);
@@ -320,7 +462,7 @@
       btn.addEventListener('click', () => ACLC.motion.closeModal(btn.getAttribute('data-close-modal')));
     });
 
-    ['addStudentModal', 'createReportModal'].forEach((modalId) => {
+    ['addStudentModal', 'createReportModal', 'confirmDeleteModal'].forEach((modalId) => {
       const modalEl = document.getElementById(modalId);
       modalEl?.addEventListener('click', (e) => {
         if (e.target === modalEl) ACLC.motion.closeModal(modalId);
@@ -337,7 +479,7 @@
       notifDropdown?.classList.add('hidden');
       const drawer = document.getElementById('detailDrawer');
       if (drawer && !drawer.classList.contains('hidden')) ACLC.motion.closeDrawer();
-      ['addStudentModal', 'createReportModal'].forEach((modalId) => {
+      ['addStudentModal', 'createReportModal', 'confirmDeleteModal'].forEach((modalId) => {
         const m = document.getElementById(modalId);
         if (m && !m.classList.contains('hidden')) ACLC.motion.closeModal(modalId);
       });
@@ -402,16 +544,18 @@
 
     document.getElementById('signOutBtn')?.addEventListener('click', () => {
       profileDropdown?.classList.add('hidden');
-      const gate = document.getElementById('loginGate');
-      if (typeof global.sessionStorage !== 'undefined') {
-        global.sessionStorage.removeItem('aclc_registrar_user');
-        global.sessionStorage.removeItem('aclc_supabase_token');
-      }
-      if (gate) {
-        gate.classList.remove('hidden');
-        gate.classList.add('flex');
-      }
-      ACLC.motion.showToast('Signed out of Registrar Portal');
+      ACLC.motion.playLogoLoader('Signing out...', () => {
+        const gate = document.getElementById('loginGate');
+        if (typeof global.sessionStorage !== 'undefined') {
+          global.sessionStorage.removeItem('aclc_registrar_user');
+          global.sessionStorage.removeItem('aclc_supabase_token');
+        }
+        if (gate) {
+          gate.classList.remove('hidden');
+          gate.classList.add('flex');
+        }
+        ACLC.motion.showToast('Signed out of Registrar Portal');
+      });
     });
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -220,6 +220,73 @@
           t.classList.add('hidden');
         }
       }, 2400);
+    },
+
+    playLogoLoader: function (label, onComplete) {
+      const overlay = document.getElementById('authLoaderOverlay');
+      const rim = document.getElementById('authLoaderRim');
+      const labelEl = document.getElementById('authLoaderLabel');
+      const pctEl = document.getElementById('authLoaderPct');
+      if (!overlay || !rim) {
+        if (typeof onComplete === 'function') onComplete();
+        return;
+      }
+
+      const circumference = 298.45;
+      if (labelEl) labelEl.textContent = label || 'Loading...';
+      if (pctEl) pctEl.textContent = '0%';
+      rim.style.strokeDashoffset = String(circumference);
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      const durationMs = 650;
+      const start = (typeof global.performance !== 'undefined' && global.performance.now)
+        ? global.performance.now()
+        : Date.now();
+
+      function step(now) {
+        const current = typeof now === 'number' ? now : Date.now();
+        const t = Math.min(1, (current - start) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const pct = Math.round(eased * 100);
+        rim.style.strokeDashoffset = String(circumference * (1 - eased));
+        if (pctEl) pctEl.textContent = `${pct}%`;
+
+        if (t < 1) {
+          if (typeof global.requestAnimationFrame === 'function') {
+            global.requestAnimationFrame(step);
+          } else {
+            setTimeout(() => step(Date.now()), 16);
+          }
+        } else {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          if (typeof onComplete === 'function') onComplete();
+        }
+      }
+
+      if (typeof global.requestAnimationFrame === 'function') {
+        global.requestAnimationFrame(step);
+      } else {
+        setTimeout(() => step(Date.now() + durationMs), 16);
+      }
+    },
+
+    confirmDelete: function (message, onConfirm) {
+      const modal = document.getElementById('confirmDeleteModal');
+      const msgEl = document.getElementById('confirmDeleteMsg');
+      const okBtn = document.getElementById('confirmDeleteOkBtn');
+      if (!modal || !okBtn) {
+        if (typeof onConfirm === 'function') onConfirm();
+        return;
+      }
+      if (msgEl) msgEl.textContent = message || 'Are you sure you want to delete this record?';
+      okBtn.onclick = () => {
+        ACLC.motion.closeModal('confirmDeleteModal');
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      ACLC.motion.openModal('confirmDeleteModal');
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

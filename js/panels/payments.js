@@ -5,15 +5,33 @@
   'use strict';
 
   const ACLC = (global.ACLC = global.ACLC || {});
+  let sortState = { key: null, step: 0 };
 
   function render(container) {
     const state = ACLC.store.getState();
     const esc = ACLC.utils.escapeHtml;
     const q = state.searchQuery.trim().toLowerCase();
 
-    const filtered = state.payments.filter((p) =>
+    const activePeriod = (state.settings && state.settings.examPeriod) || 'Prelim';
+    const paidOrRecordedSids = new Set(state.payments.map((p) => p.studentId));
+    const missingStudents = state.students
+      .filter((s) => !paidOrRecordedSids.has(s.id))
+      .map((s) => ({
+        orNumber: '—',
+        studentId: s.id,
+        studentName: s.name,
+        type: `${activePeriod} Tuition Fee`,
+        examPeriod: activePeriod,
+        date: '—',
+        amount: 0,
+        status: 'Not Paid',
+        isPlaceholder: true
+      }));
+
+    const combined = [...state.payments, ...missingStudents];
+    const filtered = ACLC.utils.sortByState(combined.filter((p) =>
       !q || p.studentName.toLowerCase().includes(q) || p.orNumber.toLowerCase().includes(q) || p.studentId.toLowerCase().includes(q)
-    );
+    ), sortState, ['amount']);
 
     container.innerHTML = `
       <div class="space-y-5">
@@ -22,30 +40,25 @@
             <h2 class="text-[22px] font-bold text-[#0A1D42] tracking-[-0.015em]">Tuition &amp; Payments</h2>
             <p class="text-[13px] text-[#64748B] tabular-nums">Outstanding campus balance: <strong class="text-[#0A1D42]">${ACLC.utils.formatPeso(state.kpis.outstandingBalance)}</strong></p>
           </div>
-          <div class="flex items-center gap-2.5">
-            <button type="button" data-export-sheet="Payments" class="btn-secondary">Export Excel</button>
-            <button type="button" id="openRecordPaymentBtn" class="tactile-btn tactile-btn-primary">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span>Record Payment</span>
-            </button>
-          </div>
+          <button type="button" data-export-sheet="Payments" class="btn-secondary">Export Excel</button>
         </div>
 
         <div class="bg-white rounded-[10px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
           ${filtered.length === 0 ? ACLC.utils.emptyCatHtml(
-            state.payments.length === 0 ? 'No payment transactions recorded yet.' : 'No payment records match your search.',
-            state.payments.length > 0 ? '<button type="button" id="paymentsClearBtn" class="btn-secondary">Clear search</button>' : ''
+            combined.length === 0 ? 'No payment transactions or students recorded yet.' : 'No payment records match your search.',
+            combined.length > 0 ? '<button type="button" id="paymentsClearBtn" class="btn-secondary">Clear search</button>' : ''
           ) : `
             <div class="overflow-x-auto">
               <table class="w-full border-collapse min-w-[660px] text-[13.5px]">
                 <thead>
                   <tr class="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[12.5px] font-bold text-[#0A1D42]">
-                    <th class="text-left py-2.5 px-4">OR Number</th>
-                    <th class="text-left py-2.5 px-4">Student</th>
-                    <th class="text-left py-2.5 px-4">Fee Type</th>
-                    <th class="text-left py-2.5 px-4">Date</th>
-                    <th class="text-right py-2.5 px-4">Amount</th>
-                    <th class="text-center py-2.5 px-4">Status</th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-pay-sort="orNumber" class="hover:text-[#2563EB] cursor-pointer">OR Number${ACLC.utils.sortArrow(sortState, 'orNumber')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-pay-sort="studentName" class="hover:text-[#2563EB] cursor-pointer">Student${ACLC.utils.sortArrow(sortState, 'studentName')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-pay-sort="type" class="hover:text-[#2563EB] cursor-pointer">Fee Type${ACLC.utils.sortArrow(sortState, 'type')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-pay-sort="examPeriod" class="hover:text-[#2563EB] cursor-pointer">Exam Period${ACLC.utils.sortArrow(sortState, 'examPeriod')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-pay-sort="date" class="hover:text-[#2563EB] cursor-pointer">Date${ACLC.utils.sortArrow(sortState, 'date')}</button></th>
+                    <th class="text-right py-2.5 px-4"><button type="button" data-pay-sort="amount" class="hover:text-[#2563EB] cursor-pointer">Amount${ACLC.utils.sortArrow(sortState, 'amount')}</button></th>
+                    <th class="text-center py-2.5 px-4"><button type="button" data-pay-sort="status" class="hover:text-[#2563EB] cursor-pointer">Status${ACLC.utils.sortArrow(sortState, 'status')}</button></th>
                     <th class="text-right py-2.5 px-4">Action</th>
                   </tr>
                 </thead>
@@ -55,13 +68,23 @@
                       <td class="py-2.5 px-4 font-bold text-[#0A1D42] tabular-nums">${esc(p.orNumber)}</td>
                       <td class="py-2.5 px-4 font-semibold text-[#0F172A]">${esc(p.studentName)}</td>
                       <td class="py-2.5 px-4 text-[#334155]">${esc(p.type)}</td>
+                      <td class="py-2.5 px-4 text-[#1E293B] font-medium">${esc(p.examPeriod || (String(p.type || '').toLowerCase().includes('full semester') ? 'Full Semester' : 'Prelim'))}</td>
                       <td class="py-2.5 px-4 tabular-nums text-[#334155]">${esc(p.date)}</td>
-                      <td class="py-2.5 px-4 text-right font-bold tabular-nums text-[#0A1D42]">${ACLC.utils.formatPeso(p.amount)}</td>
+                      <td class="py-2.5 px-4 text-right font-bold tabular-nums text-[#0A1D42]">${p.isPlaceholder ? '—' : ACLC.utils.formatPeso(p.amount)}</td>
                       <td class="py-2.5 px-4 text-center">
-                        <span class="inline-block min-w-[78px] rounded-[4px] px-2.5 py-1 text-[12px] font-semibold ${p.status === 'Cleared' ? 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]' : 'bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C]'}">${esc(p.status)}</span>
+                        ${p.isPlaceholder
+                          ? '<span class="inline-block min-w-[78px] rounded-[4px] px-2.5 py-1 text-[12px] font-semibold bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626]">Not Paid</span>'
+                          : `<select data-pay-status-or="${esc(p.orNumber)}" aria-label="Payment status for ${esc(p.orNumber)}" class="rounded-[4px] px-2 py-1 text-[12px] font-semibold cursor-pointer ${p.status === 'Cleared' ? 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]' : 'bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C]'}">
+                              <option value="Cleared" ${p.status === 'Cleared' ? 'selected' : ''}>Cleared</option>
+                              <option value="Pending" ${p.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            </select>`
+                        }
                       </td>
                       <td class="py-2.5 px-4 text-right">
-                        <button type="button" data-delete-or="${esc(p.orNumber)}" class="text-[12.5px] font-semibold text-[#DC2626] hover:underline">Delete</button>
+                        ${p.isPlaceholder
+                          ? `<button type="button" data-record-for="${esc(p.studentId)}" class="text-[12.5px] font-semibold text-[#2563EB] hover:underline">Record</button>`
+                          : `<button type="button" data-delete-or="${esc(p.orNumber)}" class="text-[12.5px] font-semibold text-[#DC2626] hover:underline">Delete</button>`
+                        }
                       </td>
                     </tr>
                   `).join('')}
@@ -80,37 +103,84 @@
       render(container);
     });
 
-    container.querySelectorAll('[data-delete-or]').forEach((btn) => {
+    container.querySelectorAll('[data-pay-sort]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const orNum = btn.getAttribute('data-delete-or');
-        if (ACLC.store.deletePayment(orNum)) {
-          ACLC.motion.showToast(`Deleted payment ${orNum}`);
+        sortState = ACLC.utils.nextSortState(sortState, btn.getAttribute('data-pay-sort'));
+        render(container);
+      });
+    });
+
+    container.querySelectorAll('[data-pay-status-or]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const orNum = sel.getAttribute('data-pay-status-or');
+        const nextStatus = sel.value;
+        if (ACLC.store.updatePaymentStatus(orNum, nextStatus)) {
+          ACLC.motion.showToast(`${orNum} marked as ${nextStatus}`);
           render(container);
         }
       });
     });
 
-    container.querySelector('#openRecordPaymentBtn')?.addEventListener('click', () => {
+    container.querySelectorAll('[data-delete-or]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const orNum = btn.getAttribute('data-delete-or');
+        ACLC.motion.confirmDelete(`Are you sure you want to delete payment receipt ${orNum}?`, () => {
+          if (ACLC.store.deletePayment(orNum)) {
+            ACLC.motion.showToast(`Deleted payment ${orNum}`);
+            render(container);
+          }
+        });
+      });
+    });
+
+    function openRecordDrawer(preselectedSid) {
       const students = ACLC.store.getState().students;
+      const lockedStudent = preselectedSid ? students.find((s) => s.id === preselectedSid) : null;
       ACLC.motion.openDrawer('Record Tuition Payment', `
         <form id="recordPaymentForm" class="space-y-4 text-[13.5px]">
           <div>
             <label for="payStudentSelect" class="block text-[12.5px] font-medium text-[#334155] mb-1">Student</label>
-            <select id="payStudentSelect" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
-              ${students.map((s) => `<option value="${esc(s.id)}" data-name="${esc(s.name)}">${esc(s.name)} (${esc(s.id)})</option>`).join('')}
-            </select>
+            ${lockedStudent ? `
+              <div class="w-full border border-[#CBD5E1] bg-[#F1F5F9] rounded-[6px] px-3 py-2 text-[#0A1D42] font-semibold">
+                ${esc(lockedStudent.name)} (${esc(lockedStudent.id)})
+              </div>
+              <input id="payStudentIdLocked" type="hidden" value="${esc(lockedStudent.id)}" data-name="${esc(lockedStudent.name)}" />
+            ` : `
+              <select id="payStudentSelect" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
+                ${students.map((s) => `<option value="${esc(s.id)}" data-name="${esc(s.name)}">${esc(s.name)} (${esc(s.id)})</option>`).join('')}
+              </select>
+            `}
           </div>
-          <div>
-            <label for="payTypeSelect" class="block text-[12.5px] font-medium text-[#334155] mb-1">Payment Type</label>
-            <select id="payTypeSelect" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
-              ${(ACLC.store.getState().settings.paymentTypes || ['Tuition Downpayment', 'Full Semester Tuition', 'Miscellaneous Fee', 'Lab & Library Fee']).map((pt) => `
-                <option value="${esc(pt)}">${esc(pt)}</option>
-              `).join('')}
-            </select>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="payTypeSelect" class="block text-[12.5px] font-medium text-[#334155] mb-1">Payment Type</label>
+              <select id="payTypeSelect" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
+                ${(ACLC.store.getState().settings.paymentTypes || ['Tuition Downpayment', 'Full Semester Tuition', 'Miscellaneous Fee', 'Lab & Library Fee']).map((pt) => `
+                  <option value="${esc(pt)}">${esc(pt)}</option>
+                `).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="payPeriodSelect" class="block text-[12.5px] font-medium text-[#334155] mb-1">Exam Period</label>
+              <select id="payPeriodSelect" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
+                ${['Prelim', 'Midterm', 'Pre-Final', 'Final', 'Full Semester'].map((ep) => `
+                  <option value="${ep}" ${(ACLC.store.getState().settings.examPeriod || 'Prelim') === ep ? 'selected' : ''}>${ep}</option>
+                `).join('')}
+              </select>
+            </div>
           </div>
-          <div>
-            <label for="payAmountInput" class="block text-[12.5px] font-medium text-[#334155] mb-1">Amount (PHP)</label>
-            <input id="payAmountInput" type="number" min="100" step="50" required placeholder="5000" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 tabular-nums text-[#0F172A]" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="payAmountInput" class="block text-[12.5px] font-medium text-[#334155] mb-1">Amount (PHP)</label>
+              <input id="payAmountInput" type="number" min="100" step="50" required placeholder="5000" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 tabular-nums text-[#0F172A]" />
+            </div>
+            <div>
+              <label for="payStatusSelect" class="block text-[12.5px] font-medium text-[#334155] mb-1">Status</label>
+              <select id="payStatusSelect" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
+                <option value="Cleared">Cleared</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" id="cancelPayBtn" class="btn-secondary">Cancel</button>
@@ -122,20 +192,33 @@
       document.getElementById('cancelPayBtn')?.addEventListener('click', () => ACLC.motion.closeDrawer());
       document.getElementById('recordPaymentForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const sel = document.getElementById('payStudentSelect');
-        const opt = sel.options[sel.selectedIndex];
-        const studentId = sel.value;
-        const studentName = opt.getAttribute('data-name');
+        const lockedInp = document.getElementById('payStudentIdLocked');
+        let studentId, studentName;
+        if (lockedInp) {
+          studentId = lockedInp.value;
+          studentName = lockedInp.getAttribute('data-name');
+        } else {
+          const sel = document.getElementById('payStudentSelect');
+          const opt = sel.options[sel.selectedIndex];
+          studentId = sel.value;
+          studentName = opt.getAttribute('data-name');
+        }
         const type = document.getElementById('payTypeSelect').value;
+        const examPeriod = document.getElementById('payPeriodSelect').value;
         const amount = document.getElementById('payAmountInput').value;
+        const status = document.getElementById('payStatusSelect').value;
 
-        const payment = await ACLC.api.recordPayment({ studentId, studentName, type, amount });
+        const payment = await ACLC.api.recordPayment({ studentId, studentName, type, examPeriod, amount, status });
         if (payment) {
           ACLC.motion.closeDrawer();
           ACLC.motion.showToast(`Recorded ${payment.orNumber} (${ACLC.utils.formatPeso(payment.amount)})`);
           render(container);
         }
       });
+    }
+
+    container.querySelectorAll('[data-record-for]').forEach((btn) => {
+      btn.addEventListener('click', () => openRecordDrawer(btn.getAttribute('data-record-for')));
     });
 
     ACLC.motion.animateRows(container.querySelector('#paymentsTableBody'));

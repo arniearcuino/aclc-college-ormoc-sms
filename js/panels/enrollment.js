@@ -7,6 +7,45 @@
 
   const ACLC = (global.ACLC = global.ACLC || {});
   let statusFilter = 'All';
+  let sortState = { key: null, step: 0 };
+
+  const STATUS_URGENCY_CYCLES = [
+    ['For Review', 'Incomplete', 'Approved'],
+    ['Incomplete', 'For Review', 'Approved'],
+    ['Approved', 'For Review', 'Incomplete']
+  ];
+
+  function applySort(list) {
+    if (!sortState.key || sortState.step === 0) return list;
+    const copy = list.slice();
+    const { key, step } = sortState;
+    if (key === 'status' || key === 'action') {
+      const order = STATUS_URGENCY_CYCLES[(step - 1) % STATUS_URGENCY_CYCLES.length];
+      return copy.sort((a, b) => {
+        const ia = order.indexOf(a.status);
+        const ib = order.indexOf(b.status);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+    }
+    const dir = step === 1 ? 1 : -1;
+    return copy.sort((a, b) => {
+      if (key === 'date') {
+        const ta = new Date(a.date || 0).getTime() || 0;
+        const tb = new Date(b.date || 0).getTime() || 0;
+        return (tb - ta) * dir;
+      }
+      return String(a[key] || '').localeCompare(String(b[key] || '')) * dir;
+    });
+  }
+
+  function sortBadge(key) {
+    if (sortState.key !== key || sortState.step === 0) return '';
+    if (key === 'status' || key === 'action') {
+      const top = STATUS_URGENCY_CYCLES[(sortState.step - 1) % 3][0];
+      return ` <span class="text-[11px] font-semibold text-[#2563EB]">(${top})</span>`;
+    }
+    return sortState.step === 1 ? ' ↑' : ' ↓';
+  }
 
   const badgeMap = {
     'For Review': 'bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB]',
@@ -19,11 +58,11 @@
     const esc = ACLC.utils.escapeHtml;
     const q = state.searchQuery.trim().toLowerCase();
 
-    const filtered = state.applications.filter((a) => {
+    const filtered = applySort(state.applications.filter((a) => {
       const matchStatus = statusFilter === 'All' || a.status === statusFilter;
       const matchQ = !q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || a.program.toLowerCase().includes(q);
       return matchStatus && matchQ;
-    });
+    }));
 
     container.innerHTML = `
       <div class="space-y-5">
@@ -56,12 +95,12 @@
               <table class="w-full border-collapse min-w-[660px] text-[13.5px]">
                 <thead>
                   <tr class="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[12.5px] font-bold text-[#0A1D42]">
-                    <th class="text-left py-2.5 px-4">Applicant</th>
-                    <th class="text-left py-2.5 px-4">Student ID</th>
-                    <th class="text-left py-2.5 px-4">Program</th>
-                    <th class="text-left py-2.5 px-4">Date Applied</th>
-                    <th class="text-center py-2.5 px-4">Status</th>
-                    <th class="text-right py-2.5 px-4">Action</th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-enroll-sort="name" class="hover:text-[#2563EB] cursor-pointer">Applicant${sortBadge('name')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-enroll-sort="id" class="hover:text-[#2563EB] cursor-pointer">Student ID${sortBadge('id')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-enroll-sort="program" class="hover:text-[#2563EB] cursor-pointer">Program${sortBadge('program')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-enroll-sort="date" class="hover:text-[#2563EB] cursor-pointer">Date Applied${sortBadge('date')}</button></th>
+                    <th class="text-center py-2.5 px-4"><button type="button" data-enroll-sort="status" class="hover:text-[#2563EB] cursor-pointer">Status${sortBadge('status')}</button></th>
+                    <th class="text-right py-2.5 px-4"><button type="button" data-enroll-sort="action" class="hover:text-[#2563EB] cursor-pointer">Action${sortBadge('action')}</button></th>
                   </tr>
                 </thead>
                 <tbody id="enrollTableBody" class="divide-y divide-[#CBD5E1]/70">
@@ -96,6 +135,20 @@
       render(container);
     });
 
+    container.querySelectorAll('[data-enroll-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-enroll-sort');
+        const maxSteps = (key === 'status' || key === 'action') ? 3 : 2;
+        if (sortState.key === key) {
+          sortState.step = (sortState.step + 1) % (maxSteps + 1);
+          if (sortState.step === 0) sortState.key = null;
+        } else {
+          sortState = { key, step: 1 };
+        }
+        render(container);
+      });
+    });
+
     container.querySelectorAll('[data-enroll-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         statusFilter = btn.getAttribute('data-enroll-filter');
@@ -115,10 +168,14 @@
     container.querySelectorAll('[data-delete-app]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-delete-app');
-        if (ACLC.store.deleteApplication(id)) {
-          ACLC.motion.showToast(`Deleted application ${id}`);
-          render(container);
-        }
+        const app = ACLC.store.getState().applications.find((a) => a.id === id);
+        const label = app ? `${app.name} (${app.id})` : id;
+        ACLC.motion.confirmDelete(`Are you sure you want to delete application ${label}?`, () => {
+          if (ACLC.store.deleteApplication(id)) {
+            ACLC.motion.showToast(`Deleted application ${id}`);
+            render(container);
+          }
+        });
       });
     });
 

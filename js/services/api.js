@@ -107,15 +107,21 @@
       },
       Grades: {
         name: 'Grades',
-        headers: ['studentId', 'name', 'course', 'midterm', 'final', 'remarks'],
-        widths: [110, 180, 80, 75, 75, 95],
-        rows: state.grades.map((g) => [g.studentId, g.name, g.course, g.midterm ?? '', g.final ?? '', g.remarks])
+        headers: ['studentId', 'name', 'course', 'prelim', 'midterm', 'prefinal', 'final', 'remarks'],
+        widths: [110, 180, 80, 75, 75, 75, 75, 95],
+        rows: state.grades.map((g) => [g.studentId, g.name, g.course, g.prelim ?? '', g.midterm ?? '', g.prefinal ?? '', g.final ?? '', g.remarks])
       },
       Payments: {
         name: 'Payments',
         headers: ['orNumber', 'studentId', 'studentName', 'type', 'amount', 'date', 'status'],
         widths: [115, 110, 180, 130, 90, 110, 90],
         rows: state.payments.map((p) => [p.orNumber, p.studentId, p.studentName, p.type, p.amount, p.date, p.status])
+      },
+      Calendar: {
+        name: 'Calendar',
+        headers: ['month', 'day', 'title', 'range'],
+        widths: [80, 65, 220, 160],
+        rows: (state.calendar || []).map((ev) => [ev.month, ev.day, ev.title, ev.range])
       }
     };
   }
@@ -281,10 +287,18 @@
         attendance: sheets.Attendance || [],
         grades: (sheets.Grades || []).map((g) => ({
           ...g,
-          midterm: g.midterm === '' ? null : toNum(g.midterm, null),
-          final: g.final === '' ? null : toNum(g.final, null)
+          prelim: g.prelim === '' || g.prelim === undefined ? null : toNum(g.prelim, null),
+          midterm: g.midterm === '' || g.midterm === undefined ? null : toNum(g.midterm, null),
+          prefinal: g.prefinal === '' || g.prefinal === undefined ? null : toNum(g.prefinal, null),
+          final: g.final === '' || g.final === undefined ? null : toNum(g.final, null)
         })),
-        payments: (sheets.Payments || []).map((p) => ({ ...p, amount: toNum(p.amount, 0) }))
+        payments: (sheets.Payments || []).map((p) => ({ ...p, amount: toNum(p.amount, 0) })),
+        calendar: (sheets.Calendar || sheets['Academic Calendar'] || []).map((ev) => ({
+          month: String(ev.month || '').trim().toUpperCase(),
+          day: String(ev.day || '').trim(),
+          title: String(ev.title || '').trim(),
+          range: String(ev.range || '').trim()
+        })).filter((ev) => ev.title)
       };
 
       const state = ACLC.store.getState();
@@ -295,7 +309,8 @@
         faculty: (r) => r.id,
         attendance: (r) => `${r.studentId}::${r.course}`,
         grades: (r) => `${r.studentId}::${r.course}`,
-        payments: (r) => r.orNumber
+        payments: (r) => r.orNumber,
+        calendar: (r) => `${r.month}::${r.day}::${r.title}`
       };
       const summary = {};
       let totalNew = 0;

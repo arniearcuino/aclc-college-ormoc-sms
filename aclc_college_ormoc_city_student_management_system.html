@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ACLC College Ormoc City — Student Management System</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -249,13 +250,8 @@
           <!-- User Profile Dropdown -->
           <div class="relative">
             <button id="profileBtn" type="button" class="flex items-center gap-[9px] py-1 px-1.5 rounded-[6px] hover:bg-[#F1F5F9] transition-colors">
-              <span class="w-[30px] h-[30px] rounded-full bg-[#0A1D42] text-white flex items-center justify-center shrink-0">
-                <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <circle cx="12" cy="8.5" r="3.8" />
-                  <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v.5H5v-.5z" />
-                </svg>
-              </span>
-              <span class="text-[13px] font-medium text-[#1E293B] hidden sm:inline">Registrar Admin</span>
+              <img id="profileAvatarImg" src="assets/avatars/avatar-1.png" alt="Registrar Avatar" class="w-[30px] h-[30px] rounded-full object-cover shrink-0" />
+              <span id="profileNameLabel" class="text-[13px] font-medium text-[#1E293B] hidden sm:inline">Registrar Admin</span>
               <svg class="w-[13px] h-[13px] text-[#64748B] hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
@@ -263,7 +259,7 @@
 
             <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-[210px] bg-white border border-[#E5E9F0] rounded-[10px] shadow-lg z-40 overflow-hidden">
               <div class="px-4 py-2.5 border-b border-[#F1F5F9]">
-                <p class="text-[12.5px] font-bold text-[#0A1D42]">Registrar Admin</p>
+                <p id="profileDropdownName" class="text-[12.5px] font-bold text-[#0A1D42]">Registrar Admin</p>
                 <p id="profileEmailLabel" class="text-[11.5px] text-[#64748B] truncate">ACLC College Ormoc City</p>
               </div>
               <button id="signOutBtn" type="button" class="w-full text-left px-4 py-2.5 text-[13px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2] transition-colors">
@@ -277,16 +273,22 @@
       <!-- ==================== PANEL 1: OVERVIEW ==================== -->
       <div id="overviewPanel" class="flex-1 flex flex-col">
         <!-- Greeting Header with Full-Width Campus Building Line-Art -->
-        <section class="relative px-[18px] sm:px-[28px] pt-[18px] pb-[20px] min-h-[280px] flex flex-col justify-center overflow-hidden">
+        <section id="greetingBanner" class="relative px-[18px] sm:px-[28px] pt-[18px] pb-[20px] min-h-[280px] flex flex-col justify-center overflow-hidden">
+          <div
+            id="campusSkyGlow"
+            aria-hidden="true"
+            class="pointer-events-none select-none absolute inset-0 transition-all duration-500"
+          ></div>
           <img
-            src="assets/campus-architecture.png"
+            id="campusBannerImg"
+            src="assets/campus-architecture-cutout.png"
             alt=""
             aria-hidden="true"
-            class="pointer-events-none select-none absolute inset-0 w-full h-full object-fill opacity-[0.24] mix-blend-multiply"
+            class="pointer-events-none select-none absolute inset-0 w-full h-full object-fill"
           />
 
           <div class="relative z-10 flex flex-col items-start gap-[4px]">
-            <h2 class="hero-stagger inline-block text-[25px] font-bold text-[#0A1D42] tracking-[-0.02em] leading-tight bg-[#F9FAFC]/90 px-1.5 rounded-[4px] shadow-[0_0_10px_6px_rgba(249,250,252,0.9)]">Good afternoon, Registrar</h2>
+            <h2 id="greetingHeading" class="hero-stagger inline-block text-[22px] font-bold text-[#0A1D42] tracking-[-0.015em] leading-tight bg-[#F9FAFC]/90 px-1.5 rounded-[4px] shadow-[0_0_10px_6px_rgba(249,250,252,0.9)]">Good afternoon, Registrar</h2>
             <p class="hero-stagger inline-block text-[13px] text-[#64748B] bg-[#F9FAFC]/90 px-1.5 rounded-[4px] shadow-[0_0_10px_5px_rgba(249,250,252,0.9)]">Here's what's happening across your campus today.</p>
           </div>
         </section>
@@ -304,12 +306,10 @@
                   <path d="M21 21v-2a3.5 3.5 0 0 0-2.5-3.35" />
                   <path d="M15.5 4.1a3 3 0 0 1 0 5.8" />
                 </svg>
-                <div class="min-w-0 flex-1">
-                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Total Students</div>
-                  <div id="kpiTotalStudents" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px] tabular-nums">0</div>
-                  <div class="text-[11px] mt-[3px] leading-snug">
-                    <span class="text-[#64748B]">— No records yet</span>
-                  </div>
+                <div class="min-w-0 flex-1 flex flex-col justify-center">
+                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug min-h-[32px] flex items-end">Total Students</div>
+                  <div id="kpiTotalStudents" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[3px] tabular-nums">0</div>
+                  <div id="kpiTotalSub" class="text-[11px] mt-[3px] leading-snug text-[#64748B] min-h-[28px]">— No records yet</div>
                 </div>
               </div>
 
@@ -319,10 +319,10 @@
                   <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" />
                   <line x1="22" y1="10" x2="22" y2="16" />
                 </svg>
-                <div class="min-w-0 flex-1">
-                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Enrolled This Semester</div>
-                  <div id="kpiEnrolledStudents" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px] tabular-nums">0</div>
-                  <div class="text-[11px] text-[#64748B] mt-[3px] leading-snug">— No records yet</div>
+                <div class="min-w-0 flex-1 flex flex-col justify-center">
+                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug min-h-[32px] flex items-end">Enrolled This Semester</div>
+                  <div id="kpiEnrolledStudents" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[3px] tabular-nums">0</div>
+                  <div id="kpiEnrolledSub" class="text-[11px] text-[#64748B] mt-[3px] leading-snug min-h-[28px]">— No records yet</div>
                 </div>
               </div>
 
@@ -335,12 +335,10 @@
                   <circle cx="17.5" cy="17.5" r="4" />
                   <polyline points="17.5 15.8 17.5 17.5 18.8 18.2" />
                 </svg>
-                <div class="min-w-0 flex-1">
-                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Pending Applications</div>
-                  <div id="kpiPendingApps" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px] tabular-nums">0</div>
-                  <div class="text-[11px] mt-[3px] leading-snug">
-                    <span class="text-[#64748B]">— No records yet</span>
-                  </div>
+                <div class="min-w-0 flex-1 flex flex-col justify-center">
+                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug min-h-[32px] flex items-end">Pending Applications</div>
+                  <div id="kpiPendingApps" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[3px] tabular-nums">0</div>
+                  <div id="kpiPendingSub" class="text-[11px] mt-[3px] leading-snug text-[#64748B] min-h-[28px]">— No records yet</div>
                 </div>
               </div>
 
@@ -351,12 +349,10 @@
                   <line x1="8" y1="9.2" x2="15.5" y2="9.2" />
                   <line x1="8" y1="11.2" x2="15.5" y2="11.2" />
                 </svg>
-                <div class="min-w-0 flex-1">
-                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Outstanding Balance</div>
-                  <div id="kpiOutstandingBalance" class="text-[21px] 2xl:text-[23px] font-bold text-[#0A1D42] leading-tight mt-[2px] tabular-nums">₱0</div>
-                  <div class="text-[11px] mt-[3px] leading-snug">
-                    <span class="text-[#64748B]">— No records yet</span>
-                  </div>
+                <div class="min-w-0 flex-1 flex flex-col justify-center">
+                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug min-h-[32px] flex items-end">Outstanding Balance</div>
+                  <div id="kpiOutstandingBalance" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[3px] tabular-nums">₱0</div>
+                  <div id="kpiBalanceSub" class="text-[11px] mt-[3px] leading-snug text-[#64748B] min-h-[28px]">— No records yet</div>
                 </div>
               </div>
             </section>
@@ -386,7 +382,7 @@
               </div>
 
               <div id="barChartWrapper" class="relative mt-[14px] h-[190px] flex">
-                <div class="w-[34px] pr-[6px] pb-[22px] flex flex-col justify-between text-right text-[10.5px] text-[#64748B] shrink-0 select-none tabular-nums">
+                <div id="chartYAxis" class="w-[34px] pr-[6px] pb-[22px] flex flex-col justify-between text-right text-[10.5px] text-[#64748B] shrink-0 select-none tabular-nums">
                   <span>2.5K</span>
                   <span>2K</span>
                   <span>1.5K</span>
@@ -709,6 +705,55 @@
         <p id="loginError" class="hidden text-[12px] text-[#DC2626] font-medium"></p>
         <button type="submit" class="tactile-btn tactile-btn-primary w-full">Sign In</button>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== ACLC SEAL RIM LOADER OVERLAY ==================== -->
+  <div id="authLoaderOverlay" class="fixed inset-0 z-[70] hidden items-center justify-center bg-[#071A3E]/90 backdrop-blur-[2px] p-4">
+    <div class="flex flex-col items-center gap-3 text-center">
+      <div class="relative w-[172px] h-[172px] flex items-center justify-center">
+        <img
+          src="assets/aclc-logo.webp"
+          alt="ACLC College Ormoc City Seal"
+          class="w-full h-full rounded-full object-cover [clip-path:circle(47.5%_at_50%_50%)]"
+        />
+        <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="47.5" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="3.5" />
+          <circle
+            id="authLoaderRim"
+            cx="50"
+            cy="50"
+            r="47.5"
+            fill="none"
+            stroke="#C82333"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-dasharray="298.45"
+            stroke-dashoffset="298.45"
+          />
+        </svg>
+      </div>
+      <div class="text-white text-[13.5px] font-semibold tracking-wide">
+        <span id="authLoaderLabel">Signing in...</span>
+        <span id="authLoaderPct" class="ml-1.5 tabular-nums text-[#FCA5A5]">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM DELETE MODAL ==================== -->
+  <div id="confirmDeleteModal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-slate-900/45 p-4">
+    <div data-modal-card class="bg-white rounded-[10px] border border-[#E5E9F0] shadow-xl w-full max-w-[380px] p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
+        <h3 class="text-[15px] font-bold text-[#0A1D42]">Confirm Deletion</h3>
+        <button type="button" data-close-modal="confirmDeleteModal" class="text-[#64748B] hover:text-[#0A1D42] p-1" aria-label="Close modal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="confirmDeleteMsg" class="mt-3.5 text-[13.5px] text-[#334155]">Are you sure you want to delete this record?</p>
+      <div class="mt-5 flex items-center justify-end gap-2 text-[12.5px]">
+        <button type="button" data-close-modal="confirmDeleteModal" class="btn-secondary">Cancel</button>
+        <button id="confirmDeleteOkBtn" type="button" class="tactile-btn tactile-btn-crimson">Delete</button>
+      </div>
     </div>
   </div>
 

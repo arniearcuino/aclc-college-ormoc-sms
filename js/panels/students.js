@@ -7,12 +7,14 @@
 
   const ACLC = (global.ACLC = global.ACLC || {});
   let activeProgram = 'All';
+  let sortState = { key: null, step: 0 };
 
   const statusStyles = {
     'Enrolled': 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]',
     'Pending': 'bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB]',
     'For Review': 'bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB]',
-    'Incomplete': 'bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C]'
+    'Incomplete': 'bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C]',
+    'Withdrawn': 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#475569]'
   };
 
   function render(container) {
@@ -20,11 +22,11 @@
     const esc = ACLC.utils.escapeHtml;
     const q = state.searchQuery.trim().toLowerCase();
 
-    const filtered = state.students.filter((s) => {
+    const filtered = ACLC.utils.sortByState(state.students.filter((s) => {
       const matchProg = activeProgram === 'All' || s.program === activeProgram;
       const matchQuery = !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || s.section.toLowerCase().includes(q);
       return matchProg && matchQuery;
-    });
+    }), sortState);
 
     container.innerHTML = `
       <div class="space-y-5">
@@ -53,20 +55,22 @@
               <table class="w-full border-collapse min-w-[640px] text-[13.5px]">
                 <thead>
                   <tr class="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[12.5px] font-bold text-[#0A1D42]">
-                    <th class="text-left py-2.5 px-4">Student Name</th>
-                    <th class="text-left py-2.5 px-4">Student ID</th>
-                    <th class="text-left py-2.5 px-4">Program</th>
-                    <th class="text-left py-2.5 px-4">Year &amp; Section</th>
-                    <th class="text-center py-2.5 px-4">Status</th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-stud-sort="name" class="hover:text-[#2563EB] cursor-pointer">Student Name${ACLC.utils.sortArrow(sortState, 'name')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-stud-sort="id" class="hover:text-[#2563EB] cursor-pointer">Student ID${ACLC.utils.sortArrow(sortState, 'id')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-stud-sort="program" class="hover:text-[#2563EB] cursor-pointer">Program${ACLC.utils.sortArrow(sortState, 'program')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-stud-sort="year" class="hover:text-[#2563EB] cursor-pointer">Year &amp; Section${ACLC.utils.sortArrow(sortState, 'year')}</button></th>
+                    <th class="text-center py-2.5 px-4"><button type="button" data-stud-sort="status" class="hover:text-[#2563EB] cursor-pointer">Status${ACLC.utils.sortArrow(sortState, 'status')}</button></th>
                     <th class="text-center py-2.5 px-4">Clearance</th>
                   </tr>
                 </thead>
                 <tbody id="studentsTableBody" class="divide-y divide-[#CBD5E1]/70">
                   ${filtered.map((s, idx) => {
                     const clr = ACLC.documents ? ACLC.documents.getStudentClearance(s.id) : { cleared: true, statusLabel: 'Cleared' };
-                    const clrBadge = clr.cleared
-                      ? 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]'
-                      : 'bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626]';
+                    const clrBadge = clr.withdrawn || s.status === 'Withdrawn'
+                      ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#475569]'
+                      : clr.cleared
+                        ? 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]'
+                        : 'bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626]';
                     return `
                     <tr data-student-id="${esc(s.id)}" class="data-table-row cursor-pointer h-[46px] ${idx % 2 === 0 ? 'bg-[#F8FAFC]' : 'bg-[#E2E8F0]'} hover:bg-[#CBD5E1]/70">
                       <td class="py-2.5 px-4 font-semibold text-[#0F172A]">${esc(s.name)}</td>
@@ -98,6 +102,13 @@
       render(container);
     });
 
+    container.querySelectorAll('[data-stud-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sortState = ACLC.utils.nextSortState(sortState, btn.getAttribute('data-stud-sort'));
+        render(container);
+      });
+    });
+
     container.querySelectorAll('[data-prog-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeProgram = btn.getAttribute('data-prog-filter');
@@ -114,16 +125,24 @@
           ? ACLC.documents.getStudentClearance(student.id)
           : { cleared: true, statusLabel: 'Cleared', holds: [], gwa: null, totalPaid: 0 };
 
-        const holdsHtml = clr.cleared
-          ? '<p class="text-[13px] font-medium text-[#059669]">All Clear — Eligible for enrollment and document release.</p>'
-          : `<ul class="space-y-2">
-              ${clr.holds.map((h) => `
-                <li class="flex items-center justify-between gap-2 text-[13px]">
-                  <span class="text-[#991B1B]"><strong>${esc(h.area)}:</strong> ${esc(h.reason)}</span>
-                  <button type="button" data-jump-nav="${esc(h.nav)}" class="text-[12px] font-semibold text-[#2563EB] hover:underline shrink-0">Resolve</button>
-                </li>
-              `).join('')}
-            </ul>`;
+        const holdsHtml = clr.withdrawn || student.status === 'Withdrawn'
+          ? '<p class="text-[13px] font-medium text-[#475569]">Withdrawn — Student has permanently left the school.</p>'
+          : clr.cleared
+            ? '<p class="text-[13px] font-medium text-[#059669]">All Clear — Eligible for enrollment and document release.</p>'
+            : `<ul class="space-y-2">
+                ${clr.holds.map((h) => `
+                  <li class="flex items-center justify-between gap-2 text-[13px]">
+                    <span class="text-[#991B1B]"><strong>${esc(h.area)}:</strong> ${esc(h.reason)}</span>
+                    <button type="button" data-jump-nav="${esc(h.nav)}" class="text-[12px] font-semibold text-[#2563EB] hover:underline shrink-0">Resolve</button>
+                  </li>
+                `).join('')}
+              </ul>`;
+
+        const drawerClrBadge = clr.withdrawn || student.status === 'Withdrawn'
+          ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#475569]'
+          : clr.cleared
+            ? 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]'
+            : 'bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626]';
 
         ACLC.motion.openDrawer('Student Record', `
           <div class="space-y-5 text-[13.5px]">
@@ -132,7 +151,7 @@
                 <div class="text-[18px] font-bold text-[#0A1D42]">${esc(student.name)}</div>
                 <div class="text-[13px] text-[#64748B] tabular-nums mt-0.5">${esc(student.id)}</div>
               </div>
-              <span class="inline-block rounded-[4px] px-2.5 py-1 text-[12px] font-semibold shrink-0 ${clr.cleared ? 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]' : 'bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626]'}">
+              <span class="inline-block rounded-[4px] px-2.5 py-1 text-[12px] font-semibold shrink-0 ${drawerClrBadge}">
                 ${esc(clr.statusLabel)}
               </span>
             </div>
@@ -180,16 +199,27 @@
                     <input id="editStudSection" type="text" value="${esc(student.section)}" class="w-full border border-[#CBD5E1] rounded-[6px] px-2.5 py-1.5 text-[#0F172A]" />
                   </div>
                 </div>
+                <div>
+                  <label class="block text-[#475569] mb-1">Enrollment / Clearance Status</label>
+                  <select id="editStudStatus" class="w-full border border-[#CBD5E1] rounded-[6px] px-2.5 py-1.5 bg-white text-[#0F172A]">
+                    ${['Enrolled', 'Pending', 'Incomplete', 'Withdrawn'].map((st) => `
+                      <option value="${st}" ${student.status === st ? 'selected' : ''}>${st === 'Withdrawn' ? 'Withdrawn (Left School Permanently)' : st}</option>
+                    `).join('')}
+                  </select>
+                </div>
                 <div class="flex items-center justify-between pt-2">
                   <button type="button" id="deleteStudentBtn" class="text-[12.5px] font-semibold text-[#DC2626] hover:underline">Delete Student</button>
-                  <button type="submit" class="btn-secondary">Save Changes</button>
+                  <button type="submit" id="saveStudentBtn" class="btn-secondary opacity-60 cursor-default">Save Changes</button>
                 </div>
               </form>
             </details>
           </div>
         `);
 
-        const drawerBody = document.getElementById('drawerBody');
+        const drawerBody = document.getElementById('detailDrawerBody');
+        const editStudentForm = drawerBody?.querySelector('#editStudentForm');
+        const saveStudentBtn = drawerBody?.querySelector('#saveStudentBtn');
+        const dirtyStudCtl = ACLC.utils.bindDirtySave(editStudentForm, saveStudentBtn);
         drawerBody?.querySelectorAll('[data-print-doc]').forEach((btn) => {
           btn.addEventListener('click', () => {
             ACLC.documents?.printDocument(btn.getAttribute('data-print-doc'), student.id);
@@ -203,20 +233,24 @@
             navBtn?.click();
           });
         });
-        drawerBody?.querySelector('#editStudentForm')?.addEventListener('submit', (e) => {
+        editStudentForm?.addEventListener('submit', (e) => {
           e.preventDefault();
           ACLC.store.updateStudent(student.id, {
             name: drawerBody.querySelector('#editStudName').value.trim(),
             year: drawerBody.querySelector('#editStudYear').value.trim(),
-            section: drawerBody.querySelector('#editStudSection').value.trim()
+            section: drawerBody.querySelector('#editStudSection').value.trim(),
+            status: drawerBody.querySelector('#editStudStatus').value
           });
+          dirtyStudCtl.reset();
           ACLC.motion.closeDrawer();
           ACLC.motion.showToast(`Updated ${student.id}`);
         });
         drawerBody?.querySelector('#deleteStudentBtn')?.addEventListener('click', () => {
-          ACLC.store.deleteStudent(student.id);
-          ACLC.motion.closeDrawer();
-          ACLC.motion.showToast(`Deleted ${student.name}`);
+          ACLC.motion.confirmDelete(`Are you sure you want to delete student ${student.name} (${student.id})?`, () => {
+            ACLC.store.deleteStudent(student.id);
+            ACLC.motion.closeDrawer();
+            ACLC.motion.showToast(`Deleted ${student.name}`);
+          });
         });
       });
     });

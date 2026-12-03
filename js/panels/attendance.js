@@ -8,18 +8,34 @@
   const ACLC = (global.ACLC = global.ACLC || {});
   let courseFilter = 'All';
   let isUnlocked = false;
+  let sortState = { key: null, step: 0 };
 
   function render(container) {
     const state = ACLC.store.getState();
     const esc = ACLC.utils.escapeHtml;
     const q = state.searchQuery.trim().toLowerCase();
-    const courses = ['All', ...Array.from(new Set(state.attendance.map((a) => a.course)))];
+    // Ensure every student in Students Directory appears in Attendance Log
+    const existingBySid = new Set(state.attendance.map((a) => a.studentId));
+    const missingStudents = state.students
+      .filter((s) => !existingBySid.has(s.id))
+      .map((s) => {
+        const matchedCourse = state.courses.find((c) => c.section === s.section) || state.courses.find((c) => c.program === s.program);
+        return {
+          studentId: s.id,
+          name: s.name,
+          course: matchedCourse ? matchedCourse.code : s.program,
+          section: s.section || '',
+          status: ''
+        };
+      });
+    const combined = [...state.attendance, ...missingStudents];
+    const courses = ['All', ...Array.from(new Set(combined.map((a) => a.course)))];
 
-    const filtered = state.attendance.filter((a) => {
+    const filtered = ACLC.utils.sortByState(combined.filter((a) => {
       const matchCourse = courseFilter === 'All' || a.course === courseFilter;
       const matchQuery = !q || a.name.toLowerCase().includes(q) || a.studentId.toLowerCase().includes(q) || a.course.toLowerCase().includes(q) || a.section.toLowerCase().includes(q);
       return matchCourse && matchQuery;
-    });
+    }), sortState);
 
     const lockIcon = isUnlocked
       ? '<svg class="w-4 h-4 text-[#059669]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
@@ -56,10 +72,10 @@
               <table class="w-full border-collapse min-w-[620px] text-[13.5px]">
                 <thead>
                   <tr class="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[12.5px] font-bold text-[#0A1D42]">
-                    <th class="text-left py-2.5 px-4">Student</th>
-                    <th class="text-left py-2.5 px-4">Student ID</th>
-                    <th class="text-left py-2.5 px-4">Course &amp; Section</th>
-                    <th class="text-right py-2.5 px-4">Mark Status</th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-att-sort="name" class="hover:text-[#2563EB] cursor-pointer">Student${ACLC.utils.sortArrow(sortState, 'name')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-att-sort="studentId" class="hover:text-[#2563EB] cursor-pointer">Student ID${ACLC.utils.sortArrow(sortState, 'studentId')}</button></th>
+                    <th class="text-left py-2.5 px-4"><button type="button" data-att-sort="course" class="hover:text-[#2563EB] cursor-pointer">Course &amp; Section${ACLC.utils.sortArrow(sortState, 'course')}</button></th>
+                    <th class="text-right py-2.5 px-4"><button type="button" data-att-sort="status" class="hover:text-[#2563EB] cursor-pointer">Mark Status${ACLC.utils.sortArrow(sortState, 'status')}</button></th>
                   </tr>
                 </thead>
                 <tbody id="attendanceTableBody" class="divide-y divide-[#CBD5E1]/70">
@@ -93,6 +109,13 @@
       render(container);
     });
 
+    container.querySelectorAll('[data-att-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sortState = ACLC.utils.nextSortState(sortState, btn.getAttribute('data-att-sort'));
+        render(container);
+      });
+    });
+
     container.querySelectorAll('[data-att-course]').forEach((btn) => {
       btn.addEventListener('click', () => {
         courseFilter = btn.getAttribute('data-att-course');
@@ -113,8 +136,13 @@
         const code = btn.getAttribute('data-att-code');
         const val = btn.getAttribute('data-att-val');
         if (ACLC.store.updateAttendanceStatus(sid, code, val)) {
-          isUnlocked = false;
-          ACLC.motion.showToast(`Attendance updated: ${sid} (${val}) · Auto-locked`);
+          const shouldAutoLock = ACLC.store.getState().settings.autoLockAttendance !== false;
+          if (shouldAutoLock) {
+            isUnlocked = false;
+            ACLC.motion.showToast(`Attendance updated: ${sid} (${val}) · Auto-locked`);
+          } else {
+            ACLC.motion.showToast(`Attendance updated: ${sid} (${val})`);
+          }
           render(container);
         }
       });

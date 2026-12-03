@@ -66,11 +66,11 @@
         ${previewHtml}
 
         <div id="reportsImportStatus" class="${lastImport ? '' : 'hidden '}bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] rounded-[8px] px-4 py-3 text-[13px] flex flex-wrap items-center justify-between gap-3">
-          <span id="reportsImportSummary">${lastImport ? esc(`Added ${importTotal} new records (${importParts.join(', ') || 'none'})${skippedTotal > 0 ? ` · ${skippedTotal} duplicates skipped` : ''}`) : ''}</span>
-          <div class="flex items-center gap-3">
-            ${canRevert ? '<button type="button" id="revertImportBtn" class="text-[12.5px] font-semibold text-[#DC2626] hover:underline">Revert Import</button>' : ''}
-            <button type="button" id="dismissImportStatusBtn" class="text-[16px] leading-none font-bold text-[#475569] hover:text-[#0A1D42]" aria-label="Dismiss">&times;</button>
+          <div class="flex flex-wrap items-center gap-3">
+            ${canRevert ? '<button type="button" id="revertImportBtn" class="text-[12.5px] font-semibold text-[#DC2626] hover:underline shrink-0">Revert Import</button>' : ''}
+            <span id="reportsImportSummary">${lastImport ? esc(`Added ${importTotal} new records (${importParts.join(', ') || 'none'})${skippedTotal > 0 ? ` · ${skippedTotal} duplicates skipped` : ''}`) : ''}</span>
           </div>
+          <button type="button" id="dismissImportStatusBtn" class="text-[16px] leading-none font-bold text-[#475569] hover:text-[#0A1D42] shrink-0" aria-label="Dismiss">&times;</button>
         </div>
 
         <div class="bg-white border border-[#E5E9F0] rounded-[10px] divide-y divide-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">

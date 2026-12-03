@@ -24,6 +24,24 @@
     if (elEnrolled) elEnrolled.textContent = kpis.enrolledThisSemester.toLocaleString();
     if (elPending) elPending.textContent = kpis.pendingApplications.toLocaleString();
     if (elBalance) elBalance.textContent = ACLC.utils.formatPeso(kpis.outstandingBalance);
+
+    const subTotal = document.getElementById('kpiTotalSub');
+    const subEnrolled = document.getElementById('kpiEnrolledSub');
+    const subPending = document.getElementById('kpiPendingSub');
+    const subBalance = document.getElementById('kpiBalanceSub');
+
+    if (subTotal) subTotal.textContent = kpis.totalStudents > 0 ? 'Active student directory' : '— No records yet';
+    if (subEnrolled) subEnrolled.textContent = kpis.enrolledThisSemester > 0 ? 'Cleared & enrolled' : '— No records yet';
+    if (subPending) {
+      subPending.innerHTML = kpis.pendingApplications > 0
+        ? '<span class="text-[#DC2626] font-semibold">↓ Awaiting review</span>'
+        : '— No records yet';
+    }
+    if (subBalance) {
+      subBalance.innerHTML = kpis.outstandingBalance > 0
+        ? '<span class="text-[#DC2626] font-semibold">↓ Pending cashier</span>'
+        : '— No records yet';
+    }
   }
 
   function renderApplications() {
@@ -133,7 +151,14 @@
     if (!container || !tooltip || !wrapper) return;
 
     const peak = Math.max(0, ...data.map((item) => item.e + item.w));
-    const maxVal = peak > 0 ? Math.max(5, Math.ceil(peak * 1.25)) : 2500;
+    const maxVal = peak > 0 ? Math.max(5, Math.ceil((peak * 1.25) / 5) * 5) : 2500;
+    const yAxis = document.getElementById('chartYAxis');
+    if (yAxis) {
+      const fmt = (v) => (v >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}K` : String(v));
+      yAxis.innerHTML = [1, 0.8, 0.6, 0.4, 0.2, 0]
+        .map((r) => `<span>${fmt(Math.round(maxVal * r))}</span>`)
+        .join('');
+    }
     container.innerHTML = '';
 
     data.forEach((item) => {
@@ -194,7 +219,7 @@
     const esc = ACLC.utils.escapeHtml;
 
     if (!calendar || calendar.length === 0) {
-      listEl.innerHTML = ACLC.utils.emptyCatHtml('Connect Google Calendar in .env to sync dates.');
+      listEl.innerHTML = ACLC.utils.emptyCatHtml('No academic dates yet. Import via Excel to add events.');
       return;
     }
 

@@ -125,8 +125,9 @@ test('utils escapeHtml and escapeCsvCell handle XSS and CSV special chars', () =
 });
 
 test('store handles addStudentApplication, edge cases, and status transitions', () => {
-  const { context } = loadAppContext();
+  const { context } = loadAppContext(undefined, false);
   const store = context.ACLC.store;
+  store.importWorkbookData(JSON.parse(JSON.stringify(context.ACLC.demoSeed)));
 
   const initialTotal = store.getState().kpis.totalStudents;
   const initialPending = store.getState().kpis.pendingApplications;
@@ -157,12 +158,13 @@ test('store validates grade bounds (1.00 - 5.00) and payment bounds (> 0)', () =
   assert.equal(store.updateGrade('2025-000101', 'IT 101', 3.5), true);
   assert.equal(store.getState().grades[0].remarks, 'Failed');
 
-  const prevBal = store.getState().kpis.outstandingBalance;
   assert.equal(store.recordPayment({ studentId: '2025-000101', amount: 0 }), null);
   assert.equal(store.recordPayment({ studentId: '2025-000101', amount: -500 }), null);
-  const pay = store.recordPayment({ studentId: '2025-000101', studentName: 'Dela Cruz', type: 'Tuition', amount: 5000 });
+  const pay = store.recordPayment({ studentId: '2025-000101', studentName: 'Dela Cruz', type: 'Tuition', amount: 5000, status: 'Pending' });
   assert.ok(pay);
-  assert.equal(store.getState().kpis.outstandingBalance, prevBal - 5000);
+  assert.equal(store.getState().kpis.outstandingBalance, 11050);
+  assert.equal(store.updatePaymentStatus(pay.orNumber, 'Cleared'), true);
+  assert.equal(store.getState().kpis.outstandingBalance, 6050);
 });
 
 test('all 10 panels exist, render without throwing, and contain zero unicode emojis', () => {

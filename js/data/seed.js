@@ -37,6 +37,59 @@
           ${act}
         </div>
       `;
+    },
+    sortByState: function (list, sortState, numericKeys) {
+      if (!sortState || !sortState.key || sortState.step === 0) return list;
+      const { key, step } = sortState;
+      const dir = step === 1 ? 1 : -1;
+      const isNum = Array.isArray(numericKeys) && numericKeys.includes(key);
+      return list.slice().sort((a, b) => {
+        const va = a[key];
+        const vb = b[key];
+        if (isNum) {
+          return ((Number(va) || 0) - (Number(vb) || 0)) * dir;
+        }
+        return String(va ?? '').localeCompare(String(vb ?? '')) * dir;
+      });
+    },
+    nextSortState: function (sortState, key) {
+      if (sortState.key === key) {
+        const nextStep = (sortState.step + 1) % 3;
+        return nextStep === 0 ? { key: null, step: 0 } : { key, step: nextStep };
+      }
+      return { key, step: 1 };
+    },
+    sortArrow: function (sortState, key) {
+      if (!sortState || sortState.key !== key || sortState.step === 0) return '';
+      return sortState.step === 1 ? ' ↑' : ' ↓';
+    },
+    bindDirtySave: function (formEl, btnEl) {
+      if (!formEl || !btnEl) return { reset: function () {} };
+      const getFields = () => Array.from(formEl.querySelectorAll('input, select, textarea'))
+        .filter((el) => el.type !== 'hidden' && !el.closest('[data-ignore-dirty]'));
+      const snapshot = () => getFields().map((el) => (
+        el.type === 'checkbox' || el.type === 'radio' ? String(el.checked) : String(el.value)
+      ));
+      let initial = snapshot();
+      const applyState = (dirty) => {
+        btnEl.disabled = !dirty;
+        btnEl.className = dirty
+          ? 'tactile-btn tactile-btn-green'
+          : 'btn-secondary opacity-60 cursor-default';
+      };
+      const sync = () => {
+        const current = snapshot();
+        const dirty = current.length !== initial.length || current.some((v, i) => v !== initial[i]);
+        applyState(dirty);
+      };
+      const reset = () => {
+        initial = snapshot();
+        applyState(false);
+      };
+      applyState(false);
+      formEl.addEventListener('input', sync);
+      formEl.addEventListener('change', sync);
+      return { reset, sync };
     }
   };
 
@@ -70,9 +123,11 @@
     settings: {
       academicYear: '2025-2026',
       semester: '1st Semester',
+      examPeriod: 'Prelim',
       programs: ['BSIT', 'BSBA', 'BSED'],
       paymentTypes: ['Tuition Downpayment', 'Full Semester Tuition', 'Miscellaneous Fee', 'Lab & Library Fee'],
       autoApproveCleared: false,
+      autoLockAttendance: true,
       emailAlerts: true,
       lateFeeGraceDays: 15
     }
@@ -202,6 +257,7 @@
       academicYear: '2025-2026',
       semester: '1st Semester',
       autoApproveCleared: false,
+      autoLockAttendance: true,
       emailAlerts: true,
       lateFeeGraceDays: 15
     }

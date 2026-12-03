@@ -40,6 +40,15 @@
 
     const payments = state.payments.filter((p) => p.studentId === studentId);
     const pendingPayments = payments.filter((p) => p.status !== 'Cleared');
+    const activePeriod = (state.settings && state.settings.examPeriod) || 'Prelim';
+    const paidForPeriod = payments.some((p) =>
+      p.status === 'Cleared' && (
+        p.examPeriod === activePeriod ||
+        p.examPeriod === 'Full Semester' ||
+        String(p.type || '').toLowerCase().includes('full semester')
+      )
+    );
+
     if (pendingPayments.length > 0) {
       const pendingAmt = pendingPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
       holds.push({
@@ -47,11 +56,28 @@
         reason: `Unsettled balance (${ACLC.utils.formatPeso(pendingAmt)})`,
         nav: 'Payments'
       });
+    } else if (!paidForPeriod) {
+      holds.push({
+        area: 'Cashier',
+        reason: `${activePeriod} exam fee not paid`,
+        nav: 'Payments'
+      });
     }
 
     const totalPaid = payments
       .filter((p) => p.status === 'Cleared')
       .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    if (student.status === 'Withdrawn') {
+      return {
+        cleared: false,
+        withdrawn: true,
+        statusLabel: 'Withdrawn',
+        holds: [{ area: 'Registrar', reason: 'Student has permanently withdrawn', nav: 'Students' }],
+        gwa,
+        totalPaid
+      };
+    }
 
     return {
       cleared: holds.length === 0,

@@ -82,22 +82,42 @@
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const buckets = {};
     months.forEach((m) => { buckets[m] = { m, e: 0, w: 0 }; });
+    const curMonth = months[new Date().getMonth()];
+    const studentById = new Map(state.students.map((s) => [s.id, s]));
+    const appDateById = new Map();
     state.applications.forEach((app) => {
+      if (app.date) appDateById.set(app.id, app.date);
       const d = app.date ? new Date(app.date) : null;
-      const mName = d && !Number.isNaN(d.getTime()) ? months[d.getMonth()] : months[new Date().getMonth()];
-      if (app.status === 'Approved') buckets[mName].e += 1;
-      else buckets[mName].w += 1;
+      const mName = d && !Number.isNaN(d.getTime()) ? months[d.getMonth()] : curMonth;
+      const linkedStud = studentById.get(app.id);
+      if (app.status === 'Approved' && (!linkedStud || linkedStud.status !== 'Withdrawn')) {
+        buckets[mName].e += 1;
+      }
     });
     const appIds = new Set(state.applications.map((a) => a.id));
-    const curMonth = months[new Date().getMonth()];
     state.students.forEach((s) => {
-      if (!appIds.has(s.id)) {
-        if (s.status === 'Enrolled' || s.status === 'Approved') buckets[curMonth].e += 1;
-        else buckets[curMonth].w += 1;
+      if (s.status === 'Withdrawn') {
+        const refDate = s.withdrawnDate || appDateById.get(s.id);
+        const d = refDate ? new Date(refDate) : null;
+        const mName = d && !Number.isNaN(d.getTime()) ? months[d.getMonth()] : curMonth;
+        buckets[mName].w += 1;
+      } else if (!appIds.has(s.id) && (s.status === 'Enrolled' || s.status === 'Approved')) {
+        buckets[curMonth].e += 1;
       }
     });
     state.enrollmentDatasets = state.enrollmentDatasets || {};
     state.enrollmentDatasets[state.settings.academicYear] = months.map((m) => buckets[m]);
+
+    // Sync each course's enrolled count from actual active (non-withdrawn) students in that section
+    const sectionCounts = {};
+    state.students.forEach((s) => {
+      if (s.status === 'Withdrawn') return;
+      const sec = String(s.section || '').trim();
+      if (sec) sectionCounts[sec] = (sectionCounts[sec] || 0) + 1;
+    });
+    (state.courses || []).forEach((c) => {
+      c.enrolled = sectionCounts[String(c.section || '').trim()] || 0;
+    });
   }
 
   function notify(topic) {
@@ -171,6 +191,7 @@
         state.kpis.enrolledThisSemester += 1;
       }
 
+      recomputeKpisAndChart();
       notify('applications');
       return appRecord;
     },
@@ -200,34 +221,83 @@
         student.status = newStatus === 'Approved' ? 'Enrolled' : newStatus;
       }
 
+      recomputeKpisAndChart();
       notify('applications');
       return true;
     },
 
     updateAttendanceStatus: function (studentId, courseCode, newStatus) {
-      const row = state.attendance.find(
+      let row = state.attendance.find(
         (r) => r.studentId === studentId && r.course === courseCode
       );
-      if (!row) return false;
-      row.status = newStatus;
+      if (!row) {
+        const stud = state.students.find((s) => s.id === studentId);
+        if (!stud) return false;
+        row = {
+          studentId,
+          name: stud.name,
+          course: courseCode,
+          section: stud.section || '',
+          status: newStatus
+        };
+        state.attendance.unshift(row);
+      } else {
+        row.status = newStatus;
+      }
       notify('attendance');
       return true;
     },
 
-    updateGrade: function (studentId, courseCode, finalGrade) {
-      const row = state.grades.find(
+    updateGrade: function (studentId, courseCode, finalGrade, midtermGrade, prelimGrade, prefinalGrade) {
+      let row = state.grades.find(
         (g) => g.studentId === studentId && g.course === courseCode
       );
-      if (!row) return false;
-      const num = parseFloat(finalGrade);
-      if (Number.isNaN(num) || num < 1.0 || num > 5.0) return false;
-      row.final = Number(num.toFixed(2));
-      row.remarks = row.final <= 3.0 ? 'Passed' : 'Failed';
+      const parseBound = (val) => {
+        if (val === '' || val === null || val === undefined) return { empty: true, val: null };
+        const n = parseFloat(val);
+        if (Number.isNaN(n) || n < 1.0 || n > 5.0) return { invalid: true };
+        return { empty: false, val: Number(n.toFixed(2)) };
+      };
+      const finParsed = parseBound(finalGrade);
+      if (finParsed.invalid) return false;
+      const midParsed = midtermGrade !== undefined ? parseBound(midtermGrade) : { empty: true, val: row ? row.midterm : null };
+      if (midParsed.invalid) return false;
+      const preParsed = prelimGrade !== undefined ? parseBound(prelimGrade) : { empty: true, val: row ? (row.prelim ?? null) : null };
+      if (preParsed.invalid) return false;
+      const prefinParsed = prefinalGrade !== undefined ? parseBound(prefinalGrade) : { empty: true, val: row ? (row.prefinal ?? null) : null };
+      if (prefinParsed.invalid) return false;
+      if (finParsed.empty && midParsed.empty && preParsed.empty && prefinParsed.empty) return false;
+
+      if (!row) {
+        const stud = state.students.find((s) => s.id === studentId);
+        row = {
+          studentId,
+          name: stud ? stud.name : studentId,
+          course: courseCode,
+          prelim: null,
+          midterm: null,
+          prefinal: null,
+          final: null,
+          remarks: 'In Progress'
+        };
+        state.grades.unshift(row);
+      }
+
+      if (prelimGrade !== undefined) row.prelim = preParsed.val;
+      if (midtermGrade !== undefined) row.midterm = midParsed.val;
+      if (prefinalGrade !== undefined) row.prefinal = prefinParsed.val;
+      if (!finParsed.empty) {
+        row.final = finParsed.val;
+        row.remarks = row.final <= 3.0 ? 'Passed' : 'Failed';
+      } else if (finalGrade === '' || finalGrade === null) {
+        row.final = null;
+        row.remarks = 'In Progress';
+      }
       notify('grades');
       return true;
     },
 
-    recordPayment: function ({ studentId, studentName, type, amount }) {
+    recordPayment: function ({ studentId, studentName, type, amount, status, examPeriod }) {
       const numericAmount = Number(amount);
       if (!studentId || !numericAmount || numericAmount <= 0) return null;
 
@@ -243,14 +313,24 @@
         studentId,
         studentName: studentName || studentId,
         type: type || 'Tuition Payment',
+        examPeriod: examPeriod || (state.settings && state.settings.examPeriod) || 'Prelim',
         amount: numericAmount,
         date: today,
-        status: 'Cleared'
+        status: status || 'Cleared'
       };
       state.payments.unshift(payment);
-      state.kpis.outstandingBalance = Math.max(0, state.kpis.outstandingBalance - numericAmount);
+      recomputeKpisAndChart();
       notify('payments');
       return payment;
+    },
+
+    updatePaymentStatus: function (orNumber, newStatus) {
+      const p = state.payments.find((x) => x.orNumber === orNumber);
+      if (!p || p.status === newStatus) return false;
+      p.status = newStatus;
+      recomputeKpisAndChart();
+      notify('payments');
+      return true;
     },
 
     updateSettings: function (partial) {
@@ -269,6 +349,7 @@
         attendance: state.attendance,
         grades: state.grades,
         payments: state.payments,
+        calendar: state.calendar,
         enrollmentDatasets: state.enrollmentDatasets
       });
 
@@ -279,7 +360,8 @@
         faculty: (r) => r.id,
         attendance: (r) => `${r.studentId}::${r.course}`,
         grades: (r) => `${r.studentId}::${r.course}`,
-        payments: (r) => r.orNumber
+        payments: (r) => r.orNumber,
+        calendar: (r) => `${r.month}::${r.day}::${r.title}`
       };
 
       const added = {};
@@ -333,7 +415,13 @@
     updateStudent: function (id, updates) {
       const s = state.students.find((x) => x.id === id);
       if (!s) return false;
+      const prevStatus = s.status;
       Object.assign(s, updates);
+      if (s.status === 'Withdrawn' && prevStatus !== 'Withdrawn' && !s.withdrawnDate) {
+        s.withdrawnDate = new Date().toISOString();
+      } else if (s.status !== 'Withdrawn' && s.withdrawnDate) {
+        delete s.withdrawnDate;
+      }
       recomputeKpisAndChart();
       notify('applications');
       return true;
@@ -357,6 +445,36 @@
       return true;
     },
 
+    addCourse: function (course) {
+      const code = String(course && course.code || '').trim().toUpperCase();
+      if (!code || state.courses.some((c) => c.code === code)) return null;
+      const rec = {
+        code,
+        title: String(course.title || '').trim(),
+        program: String(course.program || 'BSIT').trim(),
+        units: Number(course.units) || 3,
+        section: String(course.section || '').trim(),
+        schedule: String(course.schedule || '').trim(),
+        room: String(course.room || '').trim(),
+        instructor: String(course.instructor || '').trim(),
+        enrolled: Math.max(0, Number(course.enrolled) || 0),
+        capacity: Math.max(1, Number(course.capacity) || 45)
+      };
+      state.courses.unshift(rec);
+      recomputeKpisAndChart();
+      notify('courses');
+      return rec;
+    },
+
+    updateCourse: function (code, updates) {
+      const c = state.courses.find((x) => x.code === code);
+      if (!c) return false;
+      Object.assign(c, updates);
+      recomputeKpisAndChart();
+      notify('courses');
+      return true;
+    },
+
     deleteCourse: function (code) {
       const before = state.courses.length;
       state.courses = state.courses.filter((c) => c.code !== code);
@@ -365,12 +483,75 @@
       return true;
     },
 
+    addFaculty: function (fac) {
+      const id = String(fac && fac.id || '').trim().toUpperCase();
+      const name = String(fac && fac.name || '').trim();
+      if (!id || !name || state.faculty.some((f) => f.id === id)) return null;
+      const rec = {
+        id,
+        name,
+        department: String(fac.department || '').trim(),
+        designation: String(fac.designation || '').trim(),
+        loadUnits: Math.max(0, Number(fac.loadUnits) || 0),
+        email: String(fac.email || '').trim(),
+        status: fac.status || 'Active'
+      };
+      state.faculty.unshift(rec);
+      notify('faculty');
+      return rec;
+    },
+
+    updateFaculty: function (id, updates) {
+      const f = state.faculty.find((x) => x.id === id);
+      if (!f) return false;
+      Object.assign(f, updates);
+      notify('faculty');
+      return true;
+    },
+
     deleteFaculty: function (id) {
       const before = state.faculty.length;
       state.faculty = state.faculty.filter((f) => f.id !== id);
       if (state.faculty.length === before) return false;
-      notify('import');
+      notify('faculty');
       return true;
+    },
+
+    addAttendance: function ({ studentId, name, course, section, status }) {
+      const sid = String(studentId || '').trim();
+      const code = String(course || '').trim().toUpperCase();
+      if (!sid || !code) return null;
+      if (state.attendance.some((r) => r.studentId === sid && r.course === code)) return null;
+      const rec = {
+        studentId: sid,
+        name: String(name || sid).trim(),
+        course: code,
+        section: String(section || '').trim(),
+        status: status || 'Present'
+      };
+      state.attendance.unshift(rec);
+      notify('attendance');
+      return rec;
+    },
+
+    addGrade: function ({ studentId, name, course, midterm, final }) {
+      const sid = String(studentId || '').trim();
+      const code = String(course || '').trim().toUpperCase();
+      if (!sid || !code) return null;
+      if (state.grades.some((g) => g.studentId === sid && g.course === code)) return null;
+      const midNum = midterm !== '' && midterm !== null && midterm !== undefined ? Number(parseFloat(midterm).toFixed(2)) : null;
+      const finNum = final !== '' && final !== null && final !== undefined ? Number(parseFloat(final).toFixed(2)) : null;
+      const rec = {
+        studentId: sid,
+        name: String(name || sid).trim(),
+        course: code,
+        midterm: midNum,
+        final: finNum,
+        remarks: finNum !== null ? (finNum <= 3.0 ? 'Passed' : 'Failed') : 'In Progress'
+      };
+      state.grades.unshift(rec);
+      notify('grades');
+      return rec;
     },
 
     deleteAttendance: function (studentId, courseCode) {
@@ -456,6 +637,14 @@
     clearNotifications: function () {
       state.notifications = [];
       notify('notifications');
+    },
+
+    clearAllToCleanSlate: function () {
+      state = createDefaultSeed();
+      preImportSnapshot = null;
+      savePersistedState(state);
+      notify('import');
+      return true;
     },
 
     resetForTests: function () {
