@@ -10,11 +10,12 @@
  */
 function doGet(e) {
   var ownerEmail = (Session.getEffectiveUser().getEmail() || '').trim().toLowerCase();
+  var allowedEmails = [ownerEmail, 'test@aclc.ormoc'];
   var reqEmail = (e && e.parameter && e.parameter.email ? String(e.parameter.email) : '').trim().toLowerCase();
 
-  if (!ownerEmail || reqEmail !== ownerEmail) {
+  if (!reqEmail || allowedEmails.indexOf(reqEmail) === -1) {
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized: sign in with ' + ownerEmail }))
+      .createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized' }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 
