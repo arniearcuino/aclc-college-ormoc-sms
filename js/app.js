@@ -311,6 +311,9 @@
         if (resolvedName) global.sessionStorage.setItem('aclc_registrar_name', resolvedName);
       }
       applyRegistrarIdentity(user, resolvedName);
+      if (ACLC.db && ACLC.db.syncFromSupabase) {
+        ACLC.db.syncFromSupabase().catch(() => {});
+      }
       ACLC.motion.playLogoLoader('Signing in...', () => {
         gate.classList.add('hidden');
         gate.classList.remove('flex');
@@ -544,10 +547,19 @@
 
     document.getElementById('signOutBtn')?.addEventListener('click', () => {
       profileDropdown?.classList.add('hidden');
+      const token = typeof global.sessionStorage !== 'undefined' ? global.sessionStorage.getItem('aclc_supabase_token') : '';
+      if (token && ACLC.env && ACLC.env.hasSupabaseAuth && ACLC.env.hasSupabaseAuth()) {
+        fetch(`${ACLC.env.SUPABASE_URL}/auth/v1/logout`, {
+          method: 'POST',
+          headers: { apikey: ACLC.env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
+        }).catch(() => {});
+      }
       ACLC.motion.playLogoLoader('Signing out...', () => {
         const gate = document.getElementById('loginGate');
         if (typeof global.sessionStorage !== 'undefined') {
           global.sessionStorage.removeItem('aclc_registrar_user');
+          global.sessionStorage.removeItem('aclc_registrar_name');
+          global.sessionStorage.removeItem('aclc_registrar_pass_sig');
           global.sessionStorage.removeItem('aclc_supabase_token');
         }
         if (gate) {

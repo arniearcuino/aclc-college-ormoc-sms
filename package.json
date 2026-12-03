@@ -1,0 +1,14 @@
+{
+  "name": "aclc-college-ormoc-sms",
+  "version": "1.0.0",
+  "description": "ACLC College Ormoc City — Student Management System",
+  "main": "server.js",
+  "scripts": {
+    "build": "node --check server.js",
+    "start": "node server.js",
+    "test": "node --test tests/sms.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
