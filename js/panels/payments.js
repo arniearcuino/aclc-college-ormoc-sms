@@ -83,7 +83,7 @@
                       <td class="py-2.5 px-4 text-right">
                         ${p.isPlaceholder
                           ? `<button type="button" data-record-for="${esc(p.studentId)}" class="text-[12.5px] font-semibold text-[#2563EB] hover:underline">Record</button>`
-                          : `<button type="button" data-delete-or="${esc(p.orNumber)}" class="text-[12.5px] font-semibold text-[#DC2626] hover:underline">Delete</button>`
+                          : `<button type="button" data-edit-or="${esc(p.orNumber)}" class="text-[12.5px] font-semibold text-[#2563EB] hover:underline">Record</button>`
                         }
                       </td>
                     </tr>
@@ -121,13 +121,86 @@
       });
     });
 
-    container.querySelectorAll('[data-delete-or]').forEach((btn) => {
+    container.querySelectorAll('[data-edit-or]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const orNum = btn.getAttribute('data-delete-or');
-        ACLC.motion.confirmDelete(`Are you sure you want to delete payment receipt ${orNum}?`, () => {
-          if (ACLC.store.deletePayment(orNum)) {
-            ACLC.motion.showToast(`Deleted payment ${orNum}`);
+        const orNum = btn.getAttribute('data-edit-or');
+        const rec = ACLC.store.getState().payments.find((x) => x.orNumber === orNum);
+        if (!rec) return;
+        const payTypes = ACLC.store.getState().settings.paymentTypes || ['Tuition Downpayment', 'Full Semester Tuition', 'Miscellaneous Fee', 'Lab & Library Fee'];
+        const periods = ['Prelim', 'Midterm', 'Pre-Final', 'Final', 'Full Semester'];
+
+        ACLC.motion.openDrawer(`Edit Payment (${rec.orNumber})`, `
+          <form id="editPaymentForm" class="space-y-4 text-[13.5px]">
+            <div class="pb-3 border-b border-[#E2E8F0]">
+              <div class="text-[17px] font-bold text-[#0A1D42]">${esc(rec.studentName)}</div>
+              <div class="text-[12.5px] text-[#64748B] tabular-nums">${esc(rec.studentId)} · ${esc(rec.orNumber)} · ${esc(rec.date)}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="editPayType" class="block text-[12.5px] font-medium text-[#334155] mb-1">Fee Type</label>
+                <select id="editPayType" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
+                  ${Array.from(new Set([rec.type, ...payTypes])).map((pt) => `<option value="${esc(pt)}" ${rec.type === pt ? 'selected' : ''}>${esc(pt)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label for="editPayPeriod" class="block text-[12.5px] font-medium text-[#334155] mb-1">Exam Period</label>
+                <select id="editPayPeriod" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
+                  ${periods.map((ep) => `<option value="${ep}" ${(rec.examPeriod || 'Prelim') === ep ? 'selected' : ''}>${ep}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="editPayAmount" class="block text-[12.5px] font-medium text-[#334155] mb-1">Amount (₱)</label>
+                <input id="editPayAmount" type="number" min="1" step="0.01" required value="${rec.amount}" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 tabular-nums text-[#0F172A]" />
+              </div>
+              <div>
+                <label for="editPayStatus" class="block text-[12.5px] font-medium text-[#334155] mb-1">Status</label>
+                <select id="editPayStatus" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 bg-white text-[#0F172A]">
+                  <option value="Cleared" ${rec.status === 'Cleared' ? 'selected' : ''}>Cleared</option>
+                  <option value="Pending" ${rec.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <button type="button" id="deletePaymentDrawerBtn" class="text-[12.5px] font-semibold text-[#DC2626] hover:underline">Delete</button>
+              <div class="flex gap-2">
+                <button type="button" id="cancelEditPayBtn" class="btn-secondary">Cancel</button>
+                <button type="submit" id="saveEditPayBtn" class="btn-secondary opacity-60 cursor-default">Save Changes</button>
+              </div>
+            </div>
+          </form>
+        `);
+
+        const editForm = document.getElementById('editPaymentForm');
+        const saveBtn = document.getElementById('saveEditPayBtn');
+        const dirtyCtl = ACLC.utils.bindDirtySave(editForm, saveBtn);
+
+        document.getElementById('cancelEditPayBtn')?.addEventListener('click', () => ACLC.motion.closeDrawer());
+        document.getElementById('deletePaymentDrawerBtn')?.addEventListener('click', () => {
+          ACLC.motion.confirmDelete(`Are you sure you want to delete payment receipt ${orNum}?`, () => {
+            if (ACLC.store.deletePayment(orNum)) {
+              ACLC.motion.closeDrawer();
+              ACLC.motion.showToast(`Deleted payment ${orNum}`);
+              render(container);
+            }
+          });
+        });
+        editForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const ok = ACLC.store.updatePayment(orNum, {
+            type: document.getElementById('editPayType').value,
+            examPeriod: document.getElementById('editPayPeriod').value,
+            amount: document.getElementById('editPayAmount').value,
+            status: document.getElementById('editPayStatus').value
+          });
+          if (ok) {
+            dirtyCtl.reset();
+            ACLC.motion.closeDrawer();
+            ACLC.motion.showToast(`Updated payment ${orNum}`);
             render(container);
+          } else {
+            ACLC.motion.showToast('Enter a valid amount greater than 0');
           }
         });
       });

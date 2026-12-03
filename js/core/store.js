@@ -333,6 +333,22 @@
       return true;
     },
 
+    updatePayment: function (orNumber, updates) {
+      const p = state.payments.find((x) => x.orNumber === orNumber);
+      if (!p) return false;
+      if (updates.amount !== undefined) {
+        const amt = Number(updates.amount);
+        if (!amt || amt <= 0) return false;
+        p.amount = amt;
+      }
+      if (updates.type !== undefined) p.type = String(updates.type).trim() || p.type;
+      if (updates.examPeriod !== undefined) p.examPeriod = String(updates.examPeriod).trim() || p.examPeriod;
+      if (updates.status !== undefined) p.status = updates.status;
+      recomputeKpisAndChart();
+      notify('payments');
+      return true;
+    },
+
     updateSettings: function (partial) {
       state.settings = { ...state.settings, ...partial };
       notify('settings');
