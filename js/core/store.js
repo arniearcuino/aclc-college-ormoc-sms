@@ -653,13 +653,15 @@
       return true;
     },
 
-    addNotification: function ({ title, message }) {
+    addNotification: function ({ title, message, nav, studentId }) {
       const cleanTitle = String(title || '').trim();
       if (!cleanTitle) return null;
       const item = {
         id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title: cleanTitle,
-        message: String(message || '').trim()
+        message: String(message || '').trim(),
+        nav: nav || '',
+        studentId: studentId || ''
       };
       state.notifications = [item, ...(state.notifications || [])];
       notify('notifications');

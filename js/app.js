@@ -102,11 +102,27 @@
       badge.classList.remove('hidden');
       badge.textContent = String(items.length);
       list.innerHTML = items.map((n) => `
-        <div class="px-4 py-2.5 hover:bg-[#F8FAFC]">
+        <button type="button" data-notif-nav="${esc(n.nav || 'Enrollment')}" data-notif-sid="${esc(n.studentId || '')}" class="w-full text-left px-4 py-2.5 hover:bg-[#F8FAFC] transition-colors cursor-pointer">
           <p class="font-semibold text-[#0A1D42]">${esc(n.title)}</p>
           <p class="text-[#64748B] mt-0.5">${esc(n.message)}</p>
-        </div>
+        </button>
       `).join('');
+
+      list.querySelectorAll('[data-notif-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetNav = btn.getAttribute('data-notif-nav') || 'Enrollment';
+          const sid = btn.getAttribute('data-notif-sid') || '';
+          document.getElementById('notifDropdown')?.classList.add('hidden');
+          const navBtn = document.querySelector(`.nav-item[data-nav="${targetNav}"]`);
+          if (navBtn) navBtn.click();
+          if (sid) {
+            const app = ACLC.store.getState().applications.find((a) => a.id === sid);
+            if (app && ACLC.panels.Overview && typeof ACLC.panels.Overview.openApplicationDrawer === 'function') {
+              ACLC.panels.Overview.openApplicationDrawer(app);
+            }
+          }
+        });
+      });
     }
   }
 

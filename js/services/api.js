@@ -446,20 +446,42 @@
         if (data && data.ok === false) return { ok: false, error: data.error, imported: 0 };
         const messages = Array.isArray(data) ? data : (data.messages || data.items || []);
         let imported = 0;
+        let duplicatesSkipped = 0;
+        const normName = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
         messages.forEach((msg) => {
           const parsed = ACLC.api.parseGmailEnrollmentSubject(msg.subject, msg.name || msg.from);
           if (parsed) {
+            const st = ACLC.store.getState();
+            const targetName = normName(parsed.name);
+            const targetProg = String(parsed.program || '').trim().toUpperCase();
+            const existingMatch =
+              (st.applications || []).find((a) => normName(a.name) === targetName && String(a.program || '').trim().toUpperCase() === targetProg) ||
+              (st.students || []).find((s) => normName(s.name) === targetName && String(s.program || '').trim().toUpperCase() === targetProg);
+
+            if (existingMatch) {
+              duplicatesSkipped += 1;
+              ACLC.store.addNotification({
+                title: `Duplicate ${targetProg} Email Skipped`,
+                message: `${existingMatch.name} (${existingMatch.id}) is already in the system — 100% match skipped.`,
+                nav: 'Enrollment',
+                studentId: existingMatch.id
+              });
+              return;
+            }
+
             const created = ACLC.store.addStudentApplication(parsed);
             if (created) {
               imported += 1;
               ACLC.store.addNotification({
                 title: `New ${created.program} Application (Gmail)`,
-                message: `${created.name} submitted via email (${created.id}).`
+                message: `${created.name} submitted via email (${created.id}).`,
+                nav: 'Enrollment',
+                studentId: created.id
               });
             }
           }
         });
-        return { ok: true, imported };
+        return { ok: true, imported, duplicatesSkipped };
       } catch (err) {
         return { ok: false, error: err && err.message ? err.message : 'Gmail sync failed', imported: 0 };
       }
