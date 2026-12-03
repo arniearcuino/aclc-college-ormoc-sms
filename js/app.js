@@ -387,11 +387,96 @@
       ACLC.panels.Overview.renderChart(e.target.value);
     });
 
-    // Live Search
+    // Live Cross-Panel Global Search
     const searchInput = document.getElementById('globalSearch');
+    const searchDrop = document.getElementById('globalSearchDropdown');
+
+    function renderGlobalSearchDropdown(rawQuery) {
+      if (!searchDrop) return;
+      const q = String(rawQuery || '').trim().toLowerCase();
+      if (!q) {
+        searchDrop.classList.add('hidden');
+        searchDrop.innerHTML = '';
+        return;
+      }
+      const st = ACLC.store.getState();
+      const esc = ACLC.utils.escapeHtml;
+      const matches = [];
+
+      (st.students || []).forEach((s) => {
+        if (`${s.name} ${s.id} ${s.program} ${s.section} ${s.status}`.toLowerCase().includes(q)) {
+          matches.push({ tag: 'Student', title: s.name, sub: `${s.id} · ${s.program} · ${s.section} · ${s.status}`, nav: 'Students', appId: '' });
+        }
+      });
+      (st.applications || []).forEach((a) => {
+        if (`${a.name} ${a.id} ${a.program} ${a.status}`.toLowerCase().includes(q)) {
+          matches.push({ tag: 'Enrollment', title: a.name, sub: `${a.id} · ${a.program} · ${a.status}`, nav: 'Enrollment', appId: a.id });
+        }
+      });
+      (st.courses || []).forEach((c) => {
+        if (`${c.code} ${c.title} ${c.section} ${c.instructor} ${c.room}`.toLowerCase().includes(q)) {
+          matches.push({ tag: 'Course', title: `${c.code} — ${c.title}`, sub: `${c.section} · ${c.instructor} · ${c.room}`, nav: 'Courses & Sections', appId: '' });
+        }
+      });
+      (st.faculty || []).forEach((f) => {
+        if (`${f.name} ${f.id} ${f.department} ${f.designation}`.toLowerCase().includes(q)) {
+          matches.push({ tag: 'Faculty', title: f.name, sub: `${f.id} · ${f.department} · ${f.designation}`, nav: 'Faculty', appId: '' });
+        }
+      });
+      (st.grades || []).forEach((g) => {
+        if (`${g.name} ${g.studentId} ${g.course} ${g.remarks}`.toLowerCase().includes(q)) {
+          matches.push({ tag: 'Grade', title: `${g.name} (${g.course})`, sub: `${g.studentId} · Final: ${g.final != null ? g.final : '—'} · ${g.remarks}`, nav: 'Grades', appId: '' });
+        }
+      });
+      (st.payments || []).forEach((p) => {
+        if (`${p.orNumber} ${p.studentName} ${p.studentId} ${p.type} ${p.examPeriod || ''}`.toLowerCase().includes(q)) {
+          matches.push({ tag: 'Payment', title: `${p.orNumber} — ${p.studentName}`, sub: `${p.type} · ${ACLC.utils.formatPeso(p.amount)} · ${p.status}`, nav: 'Payments', appId: '' });
+        }
+      });
+
+      if (matches.length === 0) {
+        searchDrop.innerHTML = '<div class="px-4 py-3 text-[#64748B]">No matching entries across any module.</div>';
+      } else {
+        searchDrop.innerHTML = matches.slice(0, 15).map((m) => `
+          <button type="button" data-gs-nav="${esc(m.nav)}" data-gs-appid="${esc(m.appId)}" class="w-full text-left px-3.5 py-2.5 hover:bg-[#F8FAFC] flex items-start justify-between gap-2 transition-colors cursor-pointer">
+            <div class="min-w-0">
+              <div class="font-semibold text-[#0A1D42] truncate">${esc(m.title)}</div>
+              <div class="text-[11.5px] text-[#64748B] truncate">${esc(m.sub)}</div>
+            </div>
+            <span class="shrink-0 rounded-[4px] px-2 py-0.5 text-[11px] font-semibold bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB]">${esc(m.tag)}</span>
+          </button>
+        `).join('');
+
+        searchDrop.querySelectorAll('[data-gs-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetNav = btn.getAttribute('data-gs-nav');
+            const appId = btn.getAttribute('data-gs-appid');
+            searchDrop.classList.add('hidden');
+            const navBtn = document.querySelector(`.nav-item[data-nav="${targetNav}"]`);
+            if (navBtn) navBtn.click();
+            if (appId) {
+              const app = ACLC.store.getState().applications.find((a) => a.id === appId);
+              if (app && ACLC.panels.Overview && typeof ACLC.panels.Overview.openApplicationDrawer === 'function') {
+                ACLC.panels.Overview.openApplicationDrawer(app);
+              }
+            }
+          });
+        });
+      }
+      searchDrop.classList.remove('hidden');
+    }
+
     searchInput?.addEventListener('input', (e) => {
       ACLC.store.setSearchQuery(e.target.value);
+      renderGlobalSearchDropdown(e.target.value);
     });
+    searchInput?.addEventListener('focus', (e) => {
+      if (e.target.value.trim()) renderGlobalSearchDropdown(e.target.value);
+    });
+    searchInput?.addEventListener('click', (e) => e.stopPropagation());
+    searchDrop?.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => searchDrop?.classList.add('hidden'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') searchDrop?.classList.add('hidden'); });
 
     // Sidebar Navigation
     const navItems = document.querySelectorAll('.nav-item');
