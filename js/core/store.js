@@ -118,6 +118,21 @@
     (state.courses || []).forEach((c) => {
       c.enrolled = sectionCounts[String(c.section || '').trim()] || 0;
     });
+
+    // Keep nextStudentSeq and nextOrSeq ahead of any imported/existing IDs to prevent collisions
+    let maxStudSeq = 0;
+    [...(state.students || []), ...(state.applications || [])].forEach((r) => {
+      const m = String(r.id || '').match(/^\d{4}-(\d+)$/);
+      if (m) maxStudSeq = Math.max(maxStudSeq, Number(m[1]) || 0);
+    });
+    if (maxStudSeq >= state.nextStudentSeq) state.nextStudentSeq = maxStudSeq + 1;
+
+    let maxOrSeq = 0;
+    (state.payments || []).forEach((p) => {
+      const m = String(p.orNumber || '').match(/(\d+)$/);
+      if (m) maxOrSeq = Math.max(maxOrSeq, Number(m[1]) || 0);
+    });
+    if (maxOrSeq >= state.nextOrSeq) state.nextOrSeq = maxOrSeq + 1;
   }
 
   function notify(topic) {
@@ -164,7 +179,8 @@
       const cleanName = String(name || '').trim();
       if (!cleanName) return null;
 
-      const newId = `2025-${String(state.nextStudentSeq++).padStart(6, '0')}`;
+      const ayPrefix = String((state.settings && state.settings.academicYear) || '2025-2026').split('-')[0] || '2025';
+      const newId = `${ayPrefix}-${String(state.nextStudentSeq++).padStart(6, '0')}`;
       const today = new Date().toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
