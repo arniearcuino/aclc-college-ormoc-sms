@@ -87,6 +87,64 @@
       return false;
     },
 
+    pushTablesToSupabase: async function (tables) {
+      if (!this.isSupabaseConnected() || !tables || typeof tables !== 'object') return false;
+      const specs = [
+        {
+          key: 'students',
+          path: 'students?on_conflict=id',
+          map: (r) => ({ id: r.id, name: r.name, program: r.program, year: r.year, section: r.section || '', email: r.email || '', status: r.status || 'Enrolled', withdrawn_date: r.withdrawnDate || null })
+        },
+        {
+          key: 'applications',
+          path: 'applications?on_conflict=id',
+          map: (r) => ({ id: r.id, name: r.name, program: r.program, date: r.date, status: r.status || 'For Review' })
+        },
+        {
+          key: 'courses',
+          path: 'courses?on_conflict=code',
+          map: (r) => ({ code: r.code, title: r.title, program: r.program, units: Number(r.units) || 3, section: r.section || '', schedule: r.schedule || '', room: r.room || '', instructor: r.instructor || '', enrolled: Number(r.enrolled) || 0, capacity: Number(r.capacity) || 45 })
+        },
+        {
+          key: 'faculty',
+          path: 'faculty?on_conflict=id',
+          map: (r) => ({ id: r.id, name: r.name, department: r.department, designation: r.designation, load_units: Number(r.loadUnits) || 0, email: r.email || '', status: r.status || 'Active' })
+        },
+        {
+          key: 'attendance',
+          path: 'attendance?on_conflict=student_id,course',
+          map: (r) => ({ student_id: r.studentId, name: r.name, course: r.course, section: r.section || '', status: r.status || 'Present' })
+        },
+        {
+          key: 'grades',
+          path: 'grades?on_conflict=student_id,course',
+          map: (r) => ({ student_id: r.studentId, name: r.name, course: r.course, prelim: r.prelim ?? null, midterm: r.midterm ?? null, prefinal: r.prefinal ?? null, final: r.final ?? null, remarks: r.remarks || 'In Progress' })
+        },
+        {
+          key: 'payments',
+          path: 'payments?on_conflict=or_number',
+          map: (r) => ({ or_number: r.orNumber, student_id: r.studentId, student_name: r.studentName, type: r.type, exam_period: r.examPeriod || 'Prelim', amount: Number(r.amount) || 0, date: r.date, status: r.status || 'Cleared' })
+        },
+        {
+          key: 'calendar',
+          path: 'calendar?on_conflict=month,day,title',
+          map: (r) => ({ month: r.month, day: r.day, title: r.title, range: r.range || '' })
+        }
+      ];
+
+      const tasks = specs
+        .filter((sp) => Array.isArray(tables[sp.key]) && tables[sp.key].length > 0)
+        .map((sp) => this.supabaseRest(sp.path, {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify(tables[sp.key].map(sp.map))
+        }));
+
+      if (tasks.length === 0) return false;
+      const results = await Promise.all(tasks);
+      return results.every((r) => r && r.ok);
+    },
+
     /**
      * Generic query/fetch placeholder.
      * When API_BASE_URL is configured in .env, this routes to fetch().

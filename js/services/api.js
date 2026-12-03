@@ -344,6 +344,8 @@
           body: JSON.stringify({ tables: mapped })
         });
         syncedRemote = Boolean(res && res.ok);
+      } else if (ACLC.db && ACLC.db.isSupabaseConnected && ACLC.db.isSupabaseConnected()) {
+        syncedRemote = await ACLC.db.pushTablesToSupabase(mapped);
       }
       const result = {
         ok: true,
