@@ -421,6 +421,9 @@
       e.stopPropagation();
       profileDropdown?.classList.add('hidden');
       notifDropdown?.classList.toggle('hidden');
+      if (notifDropdown && !notifDropdown.classList.contains('hidden') && ACLC.env && ACLC.env.hasGmailApi && ACLC.env.hasGmailApi()) {
+        ACLC.api.fetchGmailApplications().catch(() => {});
+      }
     });
     notifDropdown?.addEventListener('click', (e) => e.stopPropagation());
 
