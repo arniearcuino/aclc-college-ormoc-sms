@@ -1,16 +1,23 @@
 /**
- * ACLC College Ormoc City SMS — Gmail Auto-Enrollment & Notification Bridge
- * Deploy as a Google Apps Script Web App (Execute as: Me, Who has access: Anyone).
- * Paste the resulting Web App URL into GOOGLE_APPS_SCRIPT_GMAIL_URL in .env / Render.
+ * ACLC College Ormoc City SMS — Personal Gmail Auto-Enrollment Bridge
+ * Deploy as a Google Apps Script Web App:
+ *   Execute as: Me (locks access strictly to your Gmail)
+ *   Who has access: Anyone (required for browser CORS)
  *
- * Expected Email Schema:
- *   Subject: [ACLC-ENROLL] BSIT - Dela Cruz, Maria Angelica
- *   Body (optional key:value lines):
- *     Name: Dela Cruz, Maria Angelica
- *     Program: BSIT
- *     Email: maria@example.com
+ * Security: Verifies that the ?email= query parameter matches your Gmail address
+ * (Session.getEffectiveUser().getEmail()), so only you when signed into the SMS
+ * website with that Gmail can fetch your [ACLC-ENROLL] notifications.
  */
-function doGet() {
+function doGet(e) {
+  var ownerEmail = (Session.getEffectiveUser().getEmail() || '').trim().toLowerCase();
+  var reqEmail = (e && e.parameter && e.parameter.email ? String(e.parameter.email) : '').trim().toLowerCase();
+
+  if (!ownerEmail || reqEmail !== ownerEmail) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized: sign in with ' + ownerEmail }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   var prefix = '[ACLC-ENROLL]';
   var threads = GmailApp.search('is:unread subject:"' + prefix + '"', 0, 20);
   var messages = [];

@@ -436,9 +436,14 @@
         return { ok: false, offline: true, imported: 0 };
       }
       try {
-        const res = await fetch(ACLC.env.GOOGLE_APPS_SCRIPT_GMAIL_URL);
+        const userEmail = (typeof global.sessionStorage !== 'undefined' && global.sessionStorage.getItem('aclc_registrar_user')) || '';
+        const base = ACLC.env.GOOGLE_APPS_SCRIPT_GMAIL_URL;
+        const sep = base.includes('?') ? '&' : '?';
+        const url = userEmail ? `${base}${sep}email=${encodeURIComponent(userEmail)}` : base;
+        const res = await fetch(url);
         if (!res.ok) return { ok: false, status: res.status, imported: 0 };
         const data = await res.json();
+        if (data && data.ok === false) return { ok: false, error: data.error, imported: 0 };
         const messages = Array.isArray(data) ? data : (data.messages || data.items || []);
         let imported = 0;
         messages.forEach((msg) => {
