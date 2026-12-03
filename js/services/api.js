@@ -77,9 +77,9 @@
       },
       Students: {
         name: 'Students',
-        headers: ['id', 'name', 'program', 'year', 'section', 'email', 'status'],
-        widths: [110, 180, 75, 85, 90, 190, 95],
-        rows: state.students.map((s) => [s.id, s.name, s.program, s.year, s.section, s.email, s.status])
+        headers: ['id', 'name', 'program', 'year', 'section', 'email', 'status', 'withdrawnDate'],
+        widths: [110, 180, 75, 85, 90, 190, 95, 130],
+        rows: state.students.map((s) => [s.id, s.name, s.program, s.year, s.section, s.email, s.status, s.withdrawnDate || ''])
       },
       Applications: {
         name: 'Applications',
@@ -113,9 +113,9 @@
       },
       Payments: {
         name: 'Payments',
-        headers: ['orNumber', 'studentId', 'studentName', 'type', 'amount', 'date', 'status'],
-        widths: [115, 110, 180, 130, 90, 110, 90],
-        rows: state.payments.map((p) => [p.orNumber, p.studentId, p.studentName, p.type, p.amount, p.date, p.status])
+        headers: ['orNumber', 'studentId', 'studentName', 'type', 'examPeriod', 'amount', 'date', 'status'],
+        widths: [115, 110, 180, 130, 95, 90, 110, 90],
+        rows: state.payments.map((p) => [p.orNumber, p.studentId, p.studentName, p.type, p.examPeriod || 'Prelim', p.amount, p.date, p.status])
       },
       Calendar: {
         name: 'Calendar',
@@ -274,25 +274,73 @@
     previewExcelWorkbook: function (xmlText) {
       const sheets = ACLC.api.parseExcelWorkbook(xmlText);
       const toNum = (v, fallback = 0) => (v === '' || v === null || v === undefined ? fallback : Number(v));
+      const normStudStatus = (v) => {
+        const s = String(v || '').trim().toLowerCase();
+        if (s === 'withdraw' || s === 'withdrawn' || s === 'dropped' || s === 'left') return 'Withdrawn';
+        if (s === 'incomplete') return 'Incomplete';
+        if (s === 'pending' || s === 'for review') return 'Pending';
+        return 'Enrolled';
+      };
+      const normAppStatus = (v) => {
+        const s = String(v || '').trim().toLowerCase();
+        if (s === 'approved' || s === 'cleared' || s === 'enrolled') return 'Approved';
+        if (s === 'incomplete') return 'Incomplete';
+        return 'For Review';
+      };
+      const normFacStatus = (v) => (String(v || '').trim().toLowerCase().includes('leave') ? 'On Leave' : 'Active');
+      const normAttStatus = (v) => {
+        const s = String(v || '').trim().toLowerCase();
+        if (s === 'l' || s === 'late') return 'Late';
+        if (s === 'a' || s === 'absent') return 'Absent';
+        return 'Present';
+      };
+      const normPayStatus = (v) => {
+        const s = String(v || '').trim().toLowerCase();
+        if (s === 'pending' || s === 'unpaid' || s === 'not paid') return 'Pending';
+        return 'Cleared';
+      };
+
       const mapped = {
-        students: sheets.Students || [],
-        applications: sheets.Applications || [],
+        students: (sheets.Students || []).map((s) => {
+          const status = normStudStatus(s.status);
+          const rec = { ...s, status };
+          if (status === 'Withdrawn') {
+            rec.withdrawnDate = s.withdrawnDate || new Date().toISOString();
+          } else {
+            delete rec.withdrawnDate;
+          }
+          return rec;
+        }),
+        applications: (sheets.Applications || []).map((a) => ({ ...a, status: normAppStatus(a.status) })),
         courses: (sheets.Courses || []).map((c) => ({
           ...c,
           units: toNum(c.units, 3),
           enrolled: toNum(c.enrolled, 0),
           capacity: toNum(c.capacity, 45)
         })),
-        faculty: (sheets.Faculty || []).map((f) => ({ ...f, loadUnits: toNum(f.loadUnits, 0) })),
-        attendance: sheets.Attendance || [],
-        grades: (sheets.Grades || []).map((g) => ({
-          ...g,
-          prelim: g.prelim === '' || g.prelim === undefined ? null : toNum(g.prelim, null),
-          midterm: g.midterm === '' || g.midterm === undefined ? null : toNum(g.midterm, null),
-          prefinal: g.prefinal === '' || g.prefinal === undefined ? null : toNum(g.prefinal, null),
-          final: g.final === '' || g.final === undefined ? null : toNum(g.final, null)
+        faculty: (sheets.Faculty || []).map((f) => ({
+          ...f,
+          loadUnits: toNum(f.loadUnits, 0),
+          status: normFacStatus(f.status)
         })),
-        payments: (sheets.Payments || []).map((p) => ({ ...p, amount: toNum(p.amount, 0) })),
+        attendance: (sheets.Attendance || []).map((a) => ({ ...a, status: normAttStatus(a.status) })),
+        grades: (sheets.Grades || []).map((g) => {
+          const prelim = g.prelim === '' || g.prelim === undefined ? null : toNum(g.prelim, null);
+          const midterm = g.midterm === '' || g.midterm === undefined ? null : toNum(g.midterm, null);
+          const prefinal = g.prefinal === '' || g.prefinal === undefined ? null : toNum(g.prefinal, null);
+          const final = g.final === '' || g.final === undefined ? null : toNum(g.final, null);
+          let remarks = String(g.remarks || '').trim();
+          if (!remarks) {
+            remarks = final !== null ? (final <= 3.0 ? 'Passed' : 'Failed') : 'In Progress';
+          }
+          return { ...g, prelim, midterm, prefinal, final, remarks };
+        }),
+        payments: (sheets.Payments || []).map((p) => ({
+          ...p,
+          examPeriod: String(p.examPeriod || '').trim() || 'Prelim',
+          amount: toNum(p.amount, 0),
+          status: normPayStatus(p.status)
+        })),
         calendar: (sheets.Calendar || sheets['Academic Calendar'] || []).map((ev) => ({
           month: String(ev.month || '').trim().toUpperCase(),
           day: String(ev.day || '').trim(),
