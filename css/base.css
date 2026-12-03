@@ -1,0 +1,60 @@
+/* ============================================================================
+   Base Styles & Global Typography Readability
+   ============================================================================ */
+body {
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+/* Global readability boost across utility classes */
+body .text-\[9\.5px\] { font-size: 11px; }
+body .text-\[10px\] { font-size: 11.5px; }
+body .text-\[10\.5px\] { font-size: 12px; }
+body .text-\[11px\] { font-size: 12.5px; }
+body .text-\[11\.5px\] { font-size: 13px; }
+body .text-\[12px\] { font-size: 13.5px; }
+body .text-\[12\.5px\] { font-size: 14px; }
+body .text-\[13px\] { font-size: 14.5px; }
+body .text-\[13\.5px\] { font-size: 14.5px; }
+body .text-\[14\.5px\] { font-size: 16px; }
+body .text-\[15px\] { font-size: 16.5px; }
+
+/* Strengthen low-contrast muted greys for better legibility */
+body .text-\[\#64748B\] { color: var(--text-muted); }
+body .text-\[\#475569\] { color: var(--text-secondary); }
+body .text-\[\#94A3B8\] { color: var(--text-quiet); }
+
+/* Increase visibility of card outlines where applied */
+body .border-\[\#E5E9F0\] { border-color: var(--border-card); }
+body .border-\[\#E5E9F0\]\/70 { border-color: rgba(15, 23, 42, 0.16); }
+
+/* Tabular numbers for KPIs, IDs, grades, balances, and dates */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--aclc-blue);
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.18);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.3);
+}

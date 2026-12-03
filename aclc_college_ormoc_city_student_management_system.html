@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ACLC College Ormoc City — Student Management System</title>
-  <!-- Load Inter font from Google Fonts -->
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Load Tailwind CSS -->
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -21,35 +23,41 @@
       },
     };
   </script>
-  <style>
-    /* Global typography readability & contrast boost across all UI text */
-    body {
-      font-size: 15px;
-      line-height: 1.5;
-      -webkit-font-smoothing: auto;
-      -moz-osx-font-smoothing: auto;
-    }
-    body .text-\[9\.5px\] { font-size: 11px; }
-    body .text-\[10px\] { font-size: 11.5px; }
-    body .text-\[10\.5px\] { font-size: 12px; }
-    body .text-\[11px\] { font-size: 12.5px; }
-    body .text-\[11\.5px\] { font-size: 13px; }
-    body .text-\[12px\] { font-size: 13.5px; }
-    body .text-\[12\.5px\] { font-size: 14px; }
-    body .text-\[13px\] { font-size: 14.5px; }
-    body .text-\[13\.5px\] { font-size: 14.5px; }
-    body .text-\[14\.5px\] { font-size: 16px; }
-    body .text-\[15px\] { font-size: 16.5px; }
 
-    /* Strengthen low-contrast muted greys for better legibility */
-    body .text-\[\#64748B\] { color: #475569; }
-    body .text-\[\#475569\] { color: #334155; }
-    body .text-\[\#94A3B8\] { color: #64748B; }
+  <!-- Chunked Stylesheets -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
 
-    /* Increase opacity/visibility of card and div box outlines */
-    body .border-\[\#E5E9F0\] { border-color: rgba(15, 23, 42, 0.22); }
-    body .border-\[\#E5E9F0\]\/70 { border-color: rgba(15, 23, 42, 0.16); }
-  </style>
+  <!-- GSAP Motion Engine -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <!-- Runtime Config & Database Adapter -->
+  <script defer src="config/env.js"></script>
+  <script defer src="db/client.js"></script>
+
+  <!-- Core State, Motion, Data & API -->
+  <script defer src="js/data/seed.js"></script>
+  <script defer src="js/core/store.js"></script>
+  <script defer src="js/core/motion.js"></script>
+  <script defer src="js/services/api.js"></script>
+  <script defer src="js/services/documents.js"></script>
+
+  <!-- Modular Panels -->
+  <script defer src="js/panels/overview.js"></script>
+  <script defer src="js/panels/students.js"></script>
+  <script defer src="js/panels/enrollment.js"></script>
+  <script defer src="js/panels/courses.js"></script>
+  <script defer src="js/panels/faculty.js"></script>
+  <script defer src="js/panels/attendance.js"></script>
+  <script defer src="js/panels/grades.js"></script>
+  <script defer src="js/panels/payments.js"></script>
+  <script defer src="js/panels/reports.js"></script>
+  <script defer src="js/panels/settings.js"></script>
+
+  <!-- App Bootstrapper -->
+  <script defer src="js/app.js"></script>
 </head>
 <body class="font-sans bg-[#F9FAFC] text-[#0F172A] min-h-screen overflow-x-hidden">
 
@@ -61,14 +69,11 @@
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[210px] shrink-0 bg-[#071A3E] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out select-none">
       <!-- Top Brand Block -->
       <div class="px-[16px] pt-[22px] pb-[18px] flex flex-col items-center text-center">
-        <!-- ACLC College Ormoc City Circular Seal (86px x 86px) -->
         <img
           src="assets/aclc-logo.webp"
           alt="ACLC College Ormoc City Seal"
           class="w-[86px] h-[86px] rounded-full object-cover shrink-0 drop-shadow-sm [clip-path:circle(47.5%_at_50%_50%)]"
         />
-
-        <!-- Institution Title -->
         <div class="mt-[12px] text-white text-[13.5px] font-bold uppercase leading-[1.35] tracking-[0.03em]">
           ACLC COLLEGE<br />ORMOC CITY
         </div>
@@ -76,7 +81,6 @@
 
       <!-- Navigation List -->
       <nav id="sidebarNav" class="px-[10px] py-[8px] flex flex-col gap-[3px]" aria-label="Main Navigation">
-        <!-- Overview (Active by default) -->
         <button type="button" data-nav="Overview" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] bg-[#243554] text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -87,7 +91,6 @@
           <span>Overview</span>
         </button>
 
-        <!-- Students -->
         <button type="button" data-nav="Students" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -99,7 +102,6 @@
           <span>Students</span>
         </button>
 
-        <!-- Enrollment -->
         <button type="button" data-nav="Enrollment" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -110,7 +112,6 @@
           <span>Enrollment</span>
         </button>
 
-        <!-- Courses & Sections -->
         <button type="button" data-nav="Courses & Sections" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -120,7 +121,6 @@
           <span>Courses &amp; Sections</span>
         </button>
 
-        <!-- Faculty -->
         <button type="button" data-nav="Faculty" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -130,7 +130,6 @@
           <span>Faculty</span>
         </button>
 
-        <!-- Attendance -->
         <button type="button" data-nav="Attendance" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -143,7 +142,6 @@
           <span>Attendance</span>
         </button>
 
-        <!-- Grades -->
         <button type="button" data-nav="Grades" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -152,7 +150,6 @@
           <span>Grades</span>
         </button>
 
-        <!-- Payments -->
         <button type="button" data-nav="Payments" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -163,7 +160,6 @@
           <span>Payments</span>
         </button>
 
-        <!-- Reports -->
         <button type="button" data-nav="Reports" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -175,7 +171,6 @@
           <span>Reports</span>
         </button>
 
-        <!-- Settings -->
         <button type="button" data-nav="Settings" class="nav-item relative w-full flex items-center gap-[11px] px-[12px] py-[9px] rounded-[6px] text-[#CBD5E1] hover:bg-white/[0.06] hover:text-white text-[13px] font-medium transition-colors text-left">
           <span class="nav-indicator hidden absolute left-0 top-[4px] bottom-[4px] w-[3px] rounded-r-[2px] bg-[#D62839]"></span>
           <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -189,9 +184,8 @@
 
     <!-- ==================== MAIN CONTENT AREA ==================== -->
     <div class="flex-1 flex flex-col min-w-0 bg-[#F9FAFC]">
-      <!-- Top Header Bar -->
+      <!-- Top Header Bar (Clean Chrome, no card outlines) -->
       <header class="bg-[#FFFFFF] px-[18px] sm:px-[28px] pt-[16px] pb-[12px] flex flex-wrap items-center justify-between gap-4">
-        <!-- Left: Mobile Toggle + Title + Breadcrumb -->
         <div class="flex items-start gap-3">
           <button id="mobileMenuBtn" type="button" class="lg:hidden mt-0.5 p-2 rounded-[6px] text-[#0A1D42] hover:bg-[#F1F5F9]" aria-label="Open menu">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -201,7 +195,10 @@
             </svg>
           </button>
           <div>
-            <h1 class="text-[18px] font-bold text-[#0A1D42] leading-tight">Student Management System</h1>
+            <h1 class="text-[#0A1D42] tracking-[-0.015em]">
+              <span class="block text-[26px] sm:text-[28px] font-bold leading-none">Student</span>
+              <span class="block text-[13px] sm:text-[14px] font-semibold text-[#334155] tracking-[0.02em] mt-[2px] leading-tight">Management System</span>
+            </h1>
             <div class="mt-[4px] flex items-center gap-[6px] text-[12px] text-[#64748B]">
               <svg class="w-[13px] h-[13px] text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 10.5L12 3l9 7.5" />
@@ -209,13 +206,14 @@
               </svg>
               <span>&gt;</span>
               <span id="breadcrumbCurrent" class="text-[#64748B]">Overview</span>
+              <span class="text-[#94A3B8]">·</span>
+              <span id="breadcrumbTerm" class="text-[#0A1D42] font-semibold tabular-nums">AY 2025–2026 (1st Semester)</span>
             </div>
           </div>
         </div>
 
         <!-- Right: Search + Notification Bell + Registrar Admin -->
         <div class="flex items-center gap-[18px] ml-auto">
-          <!-- Search Input (icon on RIGHT) -->
           <div class="relative w-[200px] sm:w-[280px] h-[38px]">
             <input
               id="globalSearch"
@@ -229,381 +227,364 @@
             </svg>
           </div>
 
-          <!-- Notification Bell with Red "3" Badge & Dropdown -->
+          <!-- Notification Bell -->
           <div class="relative">
             <button id="notifBtn" type="button" class="relative p-1.5 rounded-full hover:bg-[#F1F5F9] text-[#334155] transition-colors" aria-label="Notifications">
               <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                 <path d="M13.73 21a2 2 0 0 1-3.46 0" />
               </svg>
-              <span class="absolute -top-[1px] -right-[1px] min-w-[16px] h-[16px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center leading-none">3</span>
+              <span id="notifBadge" class="hidden absolute -top-[1px] -right-[1px] min-w-[16px] h-[16px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center leading-none tabular-nums">0</span>
             </button>
 
-            <!-- Notifications Dropdown -->
-            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-[290px] bg-white border border-[#E5E9F0] rounded-[10px] shadow-lg z-40 overflow-hidden">
-              <div class="px-4 py-2.5 border-b border-[#F1F5F9] flex items-center justify-between">
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-[310px] bg-white border border-[#E5E9F0] rounded-[10px] shadow-lg z-40 overflow-hidden">
+              <div class="px-4 py-2.5 border-b border-[#F1F5F9] flex items-center justify-between gap-2">
                 <span class="text-[12.5px] font-bold text-[#0A1D42]">Registrar Notifications</span>
-                <span class="text-[11px] text-[#DC2626] font-semibold">3 New</span>
+                <button id="notifClearBtn" type="button" class="text-[11px] font-semibold text-[#64748B] hover:text-[#0A1D42]">Clear</button>
               </div>
-              <div class="divide-y divide-[#F1F5F9] text-[12px]">
-                <div class="px-4 py-2.5 hover:bg-[#F8FAFC]">
-                  <p class="font-semibold text-[#0A1D42]">New BSIT Application</p>
-                  <p class="text-[#64748B] mt-0.5">Dela Cruz, Maria Angelica submitted requirements.</p>
-                </div>
-                <div class="px-4 py-2.5 hover:bg-[#F8FAFC]">
-                  <p class="font-semibold text-[#0A1D42]">Enrollment Period Reminder</p>
-                  <p class="text-[#64748B] mt-0.5">SY 2025–2026 enrollment opens May 26.</p>
-                </div>
-                <div class="px-4 py-2.5 hover:bg-[#F8FAFC]">
-                  <p class="font-semibold text-[#0A1D42]">Balance Verification</p>
-                  <p class="text-[#64748B] mt-0.5">14 accounts pending cashier clearance.</p>
-                </div>
-              </div>
+              <div id="notifList" class="divide-y divide-[#F1F5F9] text-[12px] max-h-[300px] overflow-y-auto"></div>
             </div>
           </div>
 
-          <!-- User Profile Button -->
-          <button id="profileBtn" type="button" class="flex items-center gap-[9px] py-1 px-1.5 rounded-[6px] hover:bg-[#F1F5F9] transition-colors">
-            <span class="w-[30px] h-[30px] rounded-full bg-[#0A1D42] text-white flex items-center justify-center shrink-0">
-              <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <circle cx="12" cy="8.5" r="3.8" />
-                <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v.5H5v-.5z" />
+          <!-- User Profile Dropdown -->
+          <div class="relative">
+            <button id="profileBtn" type="button" class="flex items-center gap-[9px] py-1 px-1.5 rounded-[6px] hover:bg-[#F1F5F9] transition-colors">
+              <span class="w-[30px] h-[30px] rounded-full bg-[#0A1D42] text-white flex items-center justify-center shrink-0">
+                <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="8.5" r="3.8" />
+                  <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v.5H5v-.5z" />
+                </svg>
+              </span>
+              <span class="text-[13px] font-medium text-[#1E293B] hidden sm:inline">Registrar Admin</span>
+              <svg class="w-[13px] h-[13px] text-[#64748B] hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
               </svg>
-            </span>
-            <span class="text-[13px] font-medium text-[#1E293B] hidden sm:inline">Registrar Admin</span>
-            <svg class="w-[13px] h-[13px] text-[#64748B] hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
+            </button>
+
+            <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-[210px] bg-white border border-[#E5E9F0] rounded-[10px] shadow-lg z-40 overflow-hidden">
+              <div class="px-4 py-2.5 border-b border-[#F1F5F9]">
+                <p class="text-[12.5px] font-bold text-[#0A1D42]">Registrar Admin</p>
+                <p id="profileEmailLabel" class="text-[11.5px] text-[#64748B] truncate">ACLC College Ormoc City</p>
+              </div>
+              <button id="signOutBtn" type="button" class="w-full text-left px-4 py-2.5 text-[13px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2] transition-colors">
+                Sign Out
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
-      <!-- Greeting Header with Subtle Campus Building Line-Art -->
-      <section class="relative px-[18px] sm:px-[28px] pt-[18px] pb-[20px] min-h-[280px] flex flex-col justify-center overflow-hidden">
-        <!-- Architectural Campus Building Line-Art (Full Banner Background) -->
-        <img
-          src="assets/campus-architecture.png"
-          alt=""
-          aria-hidden="true"
-          class="pointer-events-none select-none absolute inset-0 w-full h-full object-fill opacity-[0.24] mix-blend-multiply"
-        />
+      <!-- ==================== PANEL 1: OVERVIEW ==================== -->
+      <div id="overviewPanel" class="flex-1 flex flex-col">
+        <!-- Greeting Header with Full-Width Campus Building Line-Art -->
+        <section class="relative px-[18px] sm:px-[28px] pt-[18px] pb-[20px] min-h-[280px] flex flex-col justify-center overflow-hidden">
+          <img
+            src="assets/campus-architecture.png"
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none select-none absolute inset-0 w-full h-full object-fill opacity-[0.24] mix-blend-multiply"
+          />
 
-        <div class="relative z-10 flex flex-col items-start gap-[4px]">
-          <h2 class="inline-block text-[25px] font-bold text-[#0A1D42] tracking-[-0.02em] leading-tight bg-[#F9FAFC]/90 px-1.5 rounded-[4px] shadow-[0_0_10px_6px_rgba(249,250,252,0.9)]">Good afternoon, Registrar</h2>
-          <p class="inline-block text-[13px] text-[#64748B] bg-[#F9FAFC]/90 px-1.5 rounded-[4px] shadow-[0_0_10px_5px_rgba(249,250,252,0.9)]">Here's what's happening across your campus today.</p>
-        </div>
-      </section>
+          <div class="relative z-10 flex flex-col items-start gap-[4px]">
+            <h2 class="hero-stagger inline-block text-[25px] font-bold text-[#0A1D42] tracking-[-0.02em] leading-tight bg-[#F9FAFC]/90 px-1.5 rounded-[4px] shadow-[0_0_10px_6px_rgba(249,250,252,0.9)]">Good afternoon, Registrar</h2>
+            <p class="hero-stagger inline-block text-[13px] text-[#64748B] bg-[#F9FAFC]/90 px-1.5 rounded-[4px] shadow-[0_0_10px_5px_rgba(249,250,252,0.9)]">Here's what's happening across your campus today.</p>
+          </div>
+        </section>
 
-      <!-- ==================== MAIN 2-COLUMN GRID ==================== -->
-      <main class="px-[18px] sm:px-[28px] pb-[24px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_268px] gap-[18px] items-start flex-1">
-        <!-- LEFT / CENTER COLUMN -->
-        <div class="flex flex-col gap-[18px] min-w-0">
-          <!-- 1. FOUR KPI STAT CARDS -->
-          <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[14px]" aria-label="Campus KPIs">
-            <!-- Card 1: Total Students -->
-            <div class="bg-white border border-[#E5E9F0] rounded-[10px] p-[14px] sm:p-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-[12px] h-full">
-              <svg class="w-[32px] h-[32px] text-[#0A1D42] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
-                <circle cx="10" cy="7" r="3.2" />
-                <path d="M21 21v-2a3.5 3.5 0 0 0-2.5-3.35" />
-                <path d="M15.5 4.1a3 3 0 0 1 0 5.8" />
-              </svg>
-              <div class="min-w-0 flex-1">
-                <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Total Students</div>
-                <div id="kpiTotalStudents" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px]">2,486</div>
-                <div class="text-[11px] mt-[3px] leading-snug">
-                  <span class="text-[#16A34A] font-semibold">↑ +8.2%</span>
-                  <span class="text-[#64748B]"> vs last semester</span>
+        <!-- MAIN 2-COLUMN GRID -->
+        <main class="px-[18px] sm:px-[28px] pb-[24px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_268px] gap-[18px] items-start flex-1">
+          <!-- LEFT / CENTER COLUMN -->
+          <div class="flex flex-col gap-[18px] min-w-0">
+            <!-- 1. FOUR KPI STAT CARDS -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[14px]" aria-label="Campus KPIs">
+              <div class="kpi-card bg-white border border-[#E5E9F0] rounded-[10px] p-[14px] sm:p-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-[12px] h-full">
+                <svg class="w-[32px] h-[32px] text-[#0A1D42] shrink-0 overflow-visible" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+                  <circle cx="10" cy="7" r="3.2" />
+                  <path d="M21 21v-2a3.5 3.5 0 0 0-2.5-3.35" />
+                  <path d="M15.5 4.1a3 3 0 0 1 0 5.8" />
+                </svg>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Total Students</div>
+                  <div id="kpiTotalStudents" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px] tabular-nums">0</div>
+                  <div class="text-[11px] mt-[3px] leading-snug">
+                    <span class="text-[#64748B]">— No records yet</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Card 2: Enrolled This Semester -->
-            <div class="bg-white border border-[#E5E9F0] rounded-[10px] p-[14px] sm:p-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-[12px] h-full">
-              <svg class="w-[32px] h-[32px] text-[#0A1D42] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 10L12 5 2 10l10 5 10-5z" />
-                <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" />
-                <line x1="22" y1="10" x2="22" y2="16" />
-              </svg>
-              <div class="min-w-0 flex-1">
-                <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Enrolled This Semester</div>
-                <div class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px]">1,932</div>
-                <div class="text-[11px] text-[#64748B] mt-[3px] leading-snug">— No change</div>
-              </div>
-            </div>
-
-            <!-- Card 3: Pending Applications -->
-            <div class="bg-white border border-[#E5E9F0] rounded-[10px] p-[14px] sm:p-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-[12px] h-full">
-              <svg class="w-[32px] h-[32px] text-[#0A1D42] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="8" y1="13" x2="12" y2="13" />
-                <line x1="8" y1="17" x2="10" y2="17" />
-                <circle cx="17.5" cy="17.5" r="4" />
-                <polyline points="17.5 15.8 17.5 17.5 18.8 18.2" />
-              </svg>
-              <div class="min-w-0 flex-1">
-                <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Pending Applications</div>
-                <div id="kpiPendingApps" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px]">124</div>
-                <div class="text-[11px] mt-[3px] leading-snug">
-                  <span class="text-[#DC2626] font-semibold">↓ 12.6%</span>
-                  <span class="text-[#64748B]"> vs last week</span>
+              <div class="kpi-card bg-white border border-[#E5E9F0] rounded-[10px] p-[14px] sm:p-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-[12px] h-full">
+                <svg class="w-[32px] h-[32px] text-[#0A1D42] shrink-0 overflow-visible" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 10L12 5 2 10l10 5 10-5z" />
+                  <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" />
+                  <line x1="22" y1="10" x2="22" y2="16" />
+                </svg>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Enrolled This Semester</div>
+                  <div id="kpiEnrolledStudents" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px] tabular-nums">0</div>
+                  <div class="text-[11px] text-[#64748B] mt-[3px] leading-snug">— No records yet</div>
                 </div>
               </div>
-            </div>
 
-            <!-- Card 4: Outstanding Balance -->
-            <div class="bg-white border border-[#E5E9F0] rounded-[10px] p-[14px] sm:p-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-[12px] h-full">
-              <svg class="w-[32px] h-[32px] text-[#0A1D42] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9.5" />
-                <path d="M9.5 17V7h3.2a2.6 2.6 0 0 1 0 5.2H9.5" />
-                <line x1="8" y1="9.2" x2="15.5" y2="9.2" />
-                <line x1="8" y1="11.2" x2="15.5" y2="11.2" />
-              </svg>
-              <div class="min-w-0 flex-1">
-                <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Outstanding Balance</div>
-                <div class="text-[21px] 2xl:text-[23px] font-bold text-[#0A1D42] leading-tight mt-[2px]">₱486,250</div>
-                <div class="text-[11px] mt-[3px] leading-snug">
-                  <span class="text-[#DC2626] font-semibold">↓ 5.4%</span>
-                  <span class="text-[#64748B]"> vs last month</span>
+              <div class="kpi-card bg-white border border-[#E5E9F0] rounded-[10px] p-[14px] sm:p-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-[12px] h-full">
+                <svg class="w-[32px] h-[32px] text-[#0A1D42] shrink-0 overflow-visible" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="8" y1="13" x2="12" y2="13" />
+                  <line x1="8" y1="17" x2="10" y2="17" />
+                  <circle cx="17.5" cy="17.5" r="4" />
+                  <polyline points="17.5 15.8 17.5 17.5 18.8 18.2" />
+                </svg>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Pending Applications</div>
+                  <div id="kpiPendingApps" class="text-[22px] 2xl:text-[24px] font-bold text-[#0A1D42] leading-tight mt-[2px] tabular-nums">0</div>
+                  <div class="text-[11px] mt-[3px] leading-snug">
+                    <span class="text-[#64748B]">— No records yet</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
 
-          <!-- 2. ENROLLMENT OVERVIEW CARD -->
-          <section class="bg-white rounded-[10px] px-[20px] py-[18px] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <!-- Header Row -->
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="text-[15px] font-bold text-[#0A1D42]">Enrollment Overview</h3>
-              <select id="yearSelect" class="border border-[#E2E8F0] rounded-[6px] px-[10px] py-[5px] text-[12px] text-[#334155] bg-white focus:outline-none focus:border-[#0A1D42]/40 cursor-pointer">
-                <option value="thisYear">This Year</option>
-                <option value="lastYear">Last Year</option>
-                <option value="2023-2024">2023–2024</option>
-              </select>
-            </div>
-
-            <!-- Legend Row -->
-            <div class="mt-[10px] flex items-center gap-[18px] text-[11.5px] text-[#64748B]">
-              <div class="flex items-center gap-[6px]">
-                <span class="w-[12px] h-[7px] rounded-[1px] bg-[#0B1F4D] inline-block"></span>
-                <span>Enrolled</span>
-              </div>
-              <div class="flex items-center gap-[6px]">
-                <span class="w-[12px] h-[7px] rounded-[1px] bg-[#C82333] inline-block"></span>
-                <span>Withdrawn</span>
-              </div>
-            </div>
-
-            <!-- Stacked Vertical Bar Chart -->
-            <div id="barChartWrapper" class="relative mt-[14px] h-[190px] flex">
-              <!-- Y-Axis Labels -->
-              <div class="w-[34px] pr-[6px] pb-[22px] flex flex-col justify-between text-right text-[10.5px] text-[#64748B] shrink-0 select-none">
-                <span>2.5K</span>
-                <span>2K</span>
-                <span>1.5K</span>
-                <span>1K</span>
-                <span>500</span>
-                <span>0</span>
-              </div>
-
-              <!-- Plot Area -->
-              <div class="relative flex-1 flex flex-col">
-                <!-- Horizontal Gridlines -->
-                <div class="absolute inset-x-0 top-[6px] bottom-[22px] flex flex-col justify-between pointer-events-none">
-                  <div class="border-t border-[#F1F5F9] w-full"></div>
-                  <div class="border-t border-[#F1F5F9] w-full"></div>
-                  <div class="border-t border-[#F1F5F9] w-full"></div>
-                  <div class="border-t border-[#F1F5F9] w-full"></div>
-                  <div class="border-t border-[#F1F5F9] w-full"></div>
-                  <div class="border-t border-[#E2E8F0] w-full"></div>
+              <div class="kpi-card bg-white border border-[#E5E9F0] rounded-[10px] p-[14px] sm:p-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-[12px] h-full">
+                <svg class="w-[32px] h-[32px] text-[#0A1D42] shrink-0 overflow-visible" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" />
+                  <path d="M9.5 17V7h3.2a2.6 2.6 0 0 1 0 5.2H9.5" />
+                  <line x1="8" y1="9.2" x2="15.5" y2="9.2" />
+                  <line x1="8" y1="11.2" x2="15.5" y2="11.2" />
+                </svg>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11.5px] text-[#475569] font-medium leading-snug">Outstanding Balance</div>
+                  <div id="kpiOutstandingBalance" class="text-[21px] 2xl:text-[23px] font-bold text-[#0A1D42] leading-tight mt-[2px] tabular-nums">₱0</div>
+                  <div class="text-[11px] mt-[3px] leading-snug">
+                    <span class="text-[#64748B]">— No records yet</span>
+                  </div>
                 </div>
+              </div>
+            </section>
 
-                <!-- Bars Container (populated by JS) -->
-                <div id="barsContainer" class="relative z-10 flex-1 flex items-end justify-between px-[8px] sm:px-[16px] pt-[6px] pb-[22px]"></div>
+            <!-- 2. ENROLLMENT OVERVIEW (No card border outline) -->
+            <section class="surface-stagger bg-white rounded-[10px] px-[20px] py-[18px] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="text-[15px] font-bold text-[#0A1D42]">Enrollment Overview</h3>
+                <select id="yearSelect" class="border border-[#E2E8F0] rounded-[6px] px-[10px] py-[5px] text-[12px] text-[#334155] bg-white focus:outline-none focus:border-[#0A1D42]/40 cursor-pointer">
+                  <option value="2025-2026">AY 2025–2026</option>
+                  <option value="2024-2025">AY 2024–2025</option>
+                  <option value="2023-2024">AY 2023–2024</option>
+                  <option value="2022-2023">AY 2022–2023</option>
+                  <option value="2021-2022">AY 2021–2022</option>
+                </select>
               </div>
 
-              <!-- Hover Tooltip -->
-              <div id="barTooltip" class="pointer-events-none hidden absolute z-30 bg-[#0A1D42] text-white text-[11.5px] rounded-[6px] px-[10px] py-[7px] shadow-lg min-w-[132px]">
-                <div id="btMonth" class="font-bold text-white mb-1"></div>
-                <div class="flex justify-between gap-3 text-[#CBD5E1]">
+              <div class="mt-[10px] flex items-center gap-[18px] text-[11.5px] text-[#64748B]">
+                <div class="flex items-center gap-[6px]">
+                  <span class="w-[12px] h-[7px] rounded-[1px] bg-[#0B1F4D] inline-block"></span>
                   <span>Enrolled</span>
-                  <span id="btEnrolled" class="font-semibold text-white"></span>
                 </div>
-                <div class="flex justify-between gap-3 text-[#CBD5E1]">
+                <div class="flex items-center gap-[6px]">
+                  <span class="w-[12px] h-[7px] rounded-[1px] bg-[#C82333] inline-block"></span>
                   <span>Withdrawn</span>
-                  <span id="btWithdrawn" class="font-semibold text-[#FCA5A5]"></span>
-                </div>
-                <div class="flex justify-between gap-3 border-t border-white/15 mt-1 pt-1 text-[#E2E8F0]">
-                  <span>Total</span>
-                  <span id="btTotal" class="font-bold text-white"></span>
                 </div>
               </div>
-            </div>
-          </section>
 
-          <!-- 3. RECENT APPLICATIONS CARD -->
-          <section class="bg-white rounded-[10px] px-[20px] pt-[18px] pb-[14px] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <h3 class="text-[15px] font-bold text-[#0A1D42] mb-[12px]">Recent Applications</h3>
+              <div id="barChartWrapper" class="relative mt-[14px] h-[190px] flex">
+                <div class="w-[34px] pr-[6px] pb-[22px] flex flex-col justify-between text-right text-[10.5px] text-[#64748B] shrink-0 select-none tabular-nums">
+                  <span>2.5K</span>
+                  <span>2K</span>
+                  <span>1.5K</span>
+                  <span>1K</span>
+                  <span>500</span>
+                  <span>0</span>
+                </div>
 
-            <div class="overflow-x-auto rounded-[8px]">
-              <table class="w-full border-collapse min-w-[560px] text-[13.5px]">
-                <thead>
-                  <tr class="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[12.5px] font-bold text-[#0A1D42]">
-                    <th class="text-left py-[10px] px-3.5">Student Name</th>
-                    <th class="text-left py-[10px] px-3.5">Student ID</th>
-                    <th class="text-left py-[10px] px-3.5">Program</th>
-                    <th class="text-left py-[10px] px-3.5">Date Applied</th>
-                    <th class="text-center py-[10px] px-3.5">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="applicationsTableBody" class="divide-y divide-[#CBD5E1]/70 text-[#0F172A]">
-                  <!-- Rendered dynamically by JS -->
-                </tbody>
-              </table>
-            </div>
+                <div class="relative flex-1 flex flex-col">
+                  <div class="absolute inset-x-0 top-[6px] bottom-[22px] flex flex-col justify-between pointer-events-none">
+                    <div class="border-t border-[#F1F5F9] w-full"></div>
+                    <div class="border-t border-[#F1F5F9] w-full"></div>
+                    <div class="border-t border-[#F1F5F9] w-full"></div>
+                    <div class="border-t border-[#F1F5F9] w-full"></div>
+                    <div class="border-t border-[#F1F5F9] w-full"></div>
+                    <div class="border-t border-[#E2E8F0] w-full"></div>
+                  </div>
+                  <div id="barsContainer" class="relative z-10 flex-1 flex items-end justify-between px-[8px] sm:px-[16px] pt-[6px] pb-[22px]"></div>
+                  <div id="emptyChartState" class="hidden absolute inset-0 z-20 flex items-center justify-center pointer-events-none"></div>
+                </div>
 
-            <div id="emptyAppsState" class="hidden py-8 text-center text-[12.5px] text-[#64748B]">
-              No applications match your search query.
-            </div>
+                <div id="barTooltip" class="pointer-events-none hidden absolute z-30 bg-[#0A1D42] text-white text-[11.5px] rounded-[6px] px-[10px] py-[7px] shadow-lg min-w-[132px]">
+                  <div id="btMonth" class="font-bold text-white mb-1"></div>
+                  <div class="flex justify-between gap-3 text-[#CBD5E1]">
+                    <span>Enrolled</span>
+                    <span id="btEnrolled" class="font-semibold text-white tabular-nums"></span>
+                  </div>
+                  <div class="flex justify-between gap-3 text-[#CBD5E1]">
+                    <span>Withdrawn</span>
+                    <span id="btWithdrawn" class="font-semibold text-[#FCA5A5] tabular-nums"></span>
+                  </div>
+                  <div class="flex justify-between gap-3 border-t border-white/15 mt-1 pt-1 text-[#E2E8F0]">
+                    <span>Total</span>
+                    <span id="btTotal" class="font-bold text-white tabular-nums"></span>
+                  </div>
+                </div>
+              </div>
+            </section>
 
-            <div class="mt-[14px] text-center">
-              <button id="viewAllAppsBtn" type="button" class="text-[12.5px] font-medium text-[#2563EB] hover:underline">
-                View all applications &gt;
+            <!-- 3. RECENT APPLICATIONS (No card border outline) -->
+            <section class="surface-stagger bg-white rounded-[10px] px-[20px] pt-[18px] pb-[14px] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <h3 class="text-[15px] font-bold text-[#0A1D42] mb-[12px]">Recent Applications</h3>
+
+              <div class="overflow-x-auto rounded-[8px]">
+                <table class="w-full border-collapse min-w-[560px] text-[13.5px]">
+                  <thead>
+                    <tr class="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[12.5px] font-bold text-[#0A1D42]">
+                      <th class="text-left py-[10px] px-3.5">Student Name</th>
+                      <th class="text-left py-[10px] px-3.5">Student ID</th>
+                      <th class="text-left py-[10px] px-3.5">Program</th>
+                      <th class="text-left py-[10px] px-3.5">Date Applied</th>
+                      <th class="text-center py-[10px] px-3.5">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="applicationsTableBody" class="divide-y divide-[#CBD5E1]/70 text-[#0F172A]"></tbody>
+                </table>
+              </div>
+
+              <div id="emptyAppsState" class="hidden py-8 text-center text-[12.5px] text-[#64748B]">
+                No applications match your search query.
+              </div>
+
+              <div class="mt-[14px] text-center">
+                <button id="viewAllAppsBtn" type="button" class="text-[12.5px] font-medium text-[#2563EB] hover:underline">
+                  View all applications &gt;
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN -->
+          <aside class="flex flex-col gap-[18px]">
+            <!-- 1. ACADEMIC CALENDAR CARD -->
+            <section class="surface-stagger bg-white border border-[#E5E9F0] rounded-[10px] px-[18px] pt-[16px] pb-[12px] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="flex items-center gap-[8px]">
+                <svg class="w-[17px] h-[17px] text-[#0A1D42] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <h3 class="text-[14.5px] font-bold text-[#0A1D42]">Academic Calendar</h3>
+              </div>
+
+              <div id="academicCalendarList" class="mt-[16px] flex flex-col gap-[14px]">
+                <div class="flex items-center gap-[12px]">
+                  <div class="w-[36px] text-center shrink-0 leading-tight">
+                    <div class="text-[9.5px] font-semibold uppercase text-[#475569]">MAY</div>
+                    <div class="text-[17px] font-bold text-[#C82333] tabular-nums">26</div>
+                  </div>
+                  <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Enrollment Period</div>
+                    <div class="text-[11px] text-[#64748B] tabular-nums">May 26 – Jun 20, 2025</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-[12px]">
+                  <div class="w-[36px] text-center shrink-0 leading-tight">
+                    <div class="text-[9.5px] font-semibold uppercase text-[#475569]">JUN</div>
+                    <div class="text-[17px] font-bold text-[#C82333] tabular-nums">23</div>
+                  </div>
+                  <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Classes Begin</div>
+                    <div class="text-[11px] text-[#64748B] tabular-nums">June 23, 2025</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-[12px]">
+                  <div class="w-[36px] text-center shrink-0 leading-tight">
+                    <div class="text-[9.5px] font-semibold uppercase text-[#475569]">AUG</div>
+                    <div class="text-[17px] font-bold text-[#C82333] tabular-nums">15</div>
+                  </div>
+                  <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Midterm Examinations</div>
+                    <div class="text-[11px] text-[#64748B] tabular-nums">Aug 15 – Aug 21, 2025</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-[12px]">
+                  <div class="w-[36px] text-center shrink-0 leading-tight">
+                    <div class="text-[9.5px] font-semibold uppercase text-[#475569]">OCT</div>
+                    <div class="text-[17px] font-bold text-[#C82333] tabular-nums">27</div>
+                  </div>
+                  <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Final Examinations</div>
+                    <div class="text-[11px] text-[#64748B] tabular-nums">Oct 27 – Nov 2, 2025</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-[12px]">
+                  <div class="w-[36px] text-center shrink-0 leading-tight">
+                    <div class="text-[9.5px] font-semibold uppercase text-[#475569]">NOV</div>
+                    <div class="text-[17px] font-bold text-[#C82333] tabular-nums">7</div>
+                  </div>
+                  <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Deadline of Grades</div>
+                    <div class="text-[11px] text-[#64748B] tabular-nums">November 7, 2025</div>
+                  </div>
+                </div>
+              </div>
+
+              <button id="viewCalendarBtn" type="button" class="w-full mt-[16px] pt-[10px] border-t border-[#F1F5F9] flex items-center justify-between text-[12.5px] font-medium text-[#2563EB] hover:underline">
+                <span>View full calendar</span>
+                <span class="text-[#475569]">&gt;</span>
               </button>
-            </div>
-          </section>
-        </div>
+            </section>
 
-        <!-- RIGHT COLUMN -->
-        <aside class="flex flex-col gap-[18px]">
-          <!-- 1. ACADEMIC CALENDAR CARD -->
-          <section class="bg-white border border-[#E5E9F0] rounded-[10px] px-[18px] pt-[16px] pb-[12px] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <div class="flex items-center gap-[8px]">
-              <svg class="w-[17px] h-[17px] text-[#0A1D42] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              <h3 class="text-[14.5px] font-bold text-[#0A1D42]">Academic Calendar</h3>
-            </div>
-
-            <!-- 5 Date Items -->
-            <div class="mt-[16px] flex flex-col gap-[14px]">
-              <div class="flex items-center gap-[12px]">
-                <div class="w-[36px] text-center shrink-0 leading-tight">
-                  <div class="text-[9.5px] font-semibold uppercase text-[#475569]">MAY</div>
-                  <div class="text-[17px] font-bold text-[#C82333]">26</div>
-                </div>
-                <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
-                <div class="min-w-0">
-                  <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Enrollment Period</div>
-                  <div class="text-[11px] text-[#64748B]">May 26 – Jun 20, 2025</div>
-                </div>
+            <!-- 2. QUICK ACTIONS CARD -->
+            <section class="surface-stagger bg-white border border-[#E5E9F0] rounded-[10px] px-[18px] py-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="flex items-center gap-[8px]">
+                <svg class="w-[17px] h-[17px] text-[#0A1D42] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <h3 class="text-[14.5px] font-bold text-[#0A1D42]">Quick Actions</h3>
               </div>
 
-              <div class="flex items-center gap-[12px]">
-                <div class="w-[36px] text-center shrink-0 leading-tight">
-                  <div class="text-[9.5px] font-semibold uppercase text-[#475569]">JUN</div>
-                  <div class="text-[17px] font-bold text-[#C82333]">23</div>
-                </div>
-                <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
-                <div class="min-w-0">
-                  <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Classes Begin</div>
-                  <div class="text-[11px] text-[#64748B]">June 23, 2025</div>
-                </div>
+              <div class="mt-[14px] flex flex-col gap-[10px]">
+                <button id="openAddStudentBtn" type="button" class="quick-action-row w-full bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-[8px] px-[14px] py-[11px] flex items-center justify-between">
+                  <span class="flex items-center gap-[10px]">
+                    <svg class="w-[18px] h-[18px] text-[#C82333] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="8.5" cy="7" r="3.5" />
+                      <line x1="20" y1="8" x2="20" y2="14" />
+                      <line x1="23" y1="11" x2="17" y2="11" />
+                    </svg>
+                    <span class="text-[13px] font-bold text-[#0A1D42]">Add Student</span>
+                  </span>
+                  <span class="text-[#64748B] text-[13px]">&gt;</span>
+                </button>
+
+                <button id="openCreateReportBtn" type="button" class="quick-action-row w-full bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-[8px] px-[14px] py-[11px] flex items-center justify-between">
+                  <span class="flex items-center gap-[10px]">
+                    <svg class="w-[18px] h-[18px] text-[#C82333] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="8" y1="13" x2="16" y2="13" />
+                      <line x1="8" y1="17" x2="13" y2="17" />
+                    </svg>
+                    <span class="text-[13px] font-bold text-[#0A1D42]">Create Report</span>
+                  </span>
+                  <span class="text-[#64748B] text-[13px]">&gt;</span>
+                </button>
               </div>
+            </section>
+          </aside>
+        </main>
+      </div>
 
-              <div class="flex items-center gap-[12px]">
-                <div class="w-[36px] text-center shrink-0 leading-tight">
-                  <div class="text-[9.5px] font-semibold uppercase text-[#475569]">AUG</div>
-                  <div class="text-[17px] font-bold text-[#C82333]">15</div>
-                </div>
-                <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
-                <div class="min-w-0">
-                  <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Midterm Examinations</div>
-                  <div class="text-[11px] text-[#64748B]">Aug 15 – Aug 21, 2025</div>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-[12px]">
-                <div class="w-[36px] text-center shrink-0 leading-tight">
-                  <div class="text-[9.5px] font-semibold uppercase text-[#475569]">OCT</div>
-                  <div class="text-[17px] font-bold text-[#C82333]">27</div>
-                </div>
-                <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
-                <div class="min-w-0">
-                  <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Final Examinations</div>
-                  <div class="text-[11px] text-[#64748B]">Oct 27 – Nov 2, 2025</div>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-[12px]">
-                <div class="w-[36px] text-center shrink-0 leading-tight">
-                  <div class="text-[9.5px] font-semibold uppercase text-[#475569]">NOV</div>
-                  <div class="text-[17px] font-bold text-[#C82333]">7</div>
-                </div>
-                <div class="w-[1px] h-[30px] bg-[#2563EB] shrink-0"></div>
-                <div class="min-w-0">
-                  <div class="text-[12.5px] font-bold text-[#0A1D42] leading-snug">Deadline of Grades</div>
-                  <div class="text-[11px] text-[#64748B]">November 7, 2025</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Footer Link -->
-            <button id="viewCalendarBtn" type="button" class="w-full mt-[16px] pt-[10px] border-t border-[#F1F5F9] flex items-center justify-between text-[12.5px] font-medium text-[#2563EB] hover:underline">
-              <span>View full calendar</span>
-              <span class="text-[#475569]">&gt;</span>
-            </button>
-          </section>
-
-          <!-- 2. QUICK ACTIONS CARD -->
-          <section class="bg-white border border-[#E5E9F0] rounded-[10px] px-[18px] py-[16px] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <div class="flex items-center gap-[8px]">
-              <svg class="w-[17px] h-[17px] text-[#0A1D42] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
-              <h3 class="text-[14.5px] font-bold text-[#0A1D42]">Quick Actions</h3>
-            </div>
-
-            <div class="mt-[14px] flex flex-col gap-[10px]">
-              <!-- Add Student Button -->
-              <button id="openAddStudentBtn" type="button" class="w-full bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-[8px] px-[14px] py-[11px] flex items-center justify-between transition-colors">
-                <span class="flex items-center gap-[10px]">
-                  <svg class="w-[18px] h-[18px] text-[#C82333] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                    <circle cx="8.5" cy="7" r="3.5" />
-                    <line x1="20" y1="8" x2="20" y2="14" />
-                    <line x1="23" y1="11" x2="17" y2="11" />
-                  </svg>
-                  <span class="text-[13px] font-bold text-[#0A1D42]">Add Student</span>
-                </span>
-                <span class="text-[#64748B] text-[13px]">&gt;</span>
-              </button>
-
-              <!-- Create Report Button -->
-              <button id="openCreateReportBtn" type="button" class="w-full bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-[8px] px-[14px] py-[11px] flex items-center justify-between transition-colors">
-                <span class="flex items-center gap-[10px]">
-                  <svg class="w-[18px] h-[18px] text-[#C82333] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="8" y1="13" x2="16" y2="13" />
-                    <line x1="8" y1="17" x2="13" y2="17" />
-                  </svg>
-                  <span class="text-[13px] font-bold text-[#0A1D42]">Create Report</span>
-                </span>
-                <span class="text-[#64748B] text-[13px]">&gt;</span>
-              </button>
-            </div>
-          </section>
-        </aside>
-      </main>
+      <!-- ==================== DYNAMIC PANELS CONTAINER ==================== -->
+      <section id="dynamicPanel" class="hidden flex-1 px-[18px] sm:px-[28px] py-[24px]"></section>
 
       <!-- ==================== FOOTER BAR ==================== -->
       <footer class="relative border-t border-[#E5E9F0] px-[18px] sm:px-[28px] py-[14px] flex flex-col sm:flex-row items-center justify-between gap-2 overflow-hidden bg-white/60">
-        <!-- Subtle Centered Architectural Campus Line-Art -->
         <svg class="pointer-events-none select-none absolute left-1/2 -translate-x-1/2 bottom-0 h-[44px] w-auto opacity-[0.16]" viewBox="0 0 380 54" fill="none" stroke="#64748B" stroke-width="1.1" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <line x1="10" y1="50" x2="370" y2="50" />
           <rect x="65" y="20" width="70" height="30" />
@@ -625,21 +606,37 @@
     </div>
   </div>
 
+  <!-- ==================== SLIDE-OVER DETAIL DRAWER ==================== -->
+  <div id="detailDrawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-900/35">
+    <div id="detailDrawerBackdrop" class="flex-1"></div>
+    <div id="detailDrawerPanel" class="drawer-panel w-full max-w-[420px] bg-white h-full flex flex-col">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <h3 id="detailDrawerTitle" class="text-[16px] font-bold text-[#0A1D42]">Details</h3>
+        <button id="detailDrawerCloseBtn" type="button" class="p-1.5 rounded-[6px] text-[#64748B] hover:text-[#0A1D42] hover:bg-[#F1F5F9]" aria-label="Close drawer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="detailDrawerBody" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
   <!-- ==================== ADD STUDENT MODAL ==================== -->
   <div id="addStudentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4">
-    <div class="bg-white rounded-[10px] border border-[#E5E9F0] shadow-xl w-full max-w-[400px] p-5">
+    <div data-modal-card class="bg-white rounded-[10px] border border-[#E5E9F0] shadow-xl w-full max-w-[400px] p-5">
       <div class="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
         <h3 class="text-[15px] font-bold text-[#0A1D42]">Add New Student Application</h3>
-        <button type="button" data-close-modal="addStudentModal" class="text-[#64748B] hover:text-[#0A1D42] p-1">✕</button>
+        <button type="button" data-close-modal="addStudentModal" class="text-[#64748B] hover:text-[#0A1D42] p-1" aria-label="Close modal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <form id="addStudentForm" class="mt-4 space-y-3.5 text-[13px]">
         <div>
-          <label for="newStudentName" class="block text-[12px] font-semibold text-[#334155] mb-1">Student Name (Last, First)</label>
+          <label for="newStudentName" class="block text-[12px] font-medium text-[#334155] mb-1">Student Name (Last, First)</label>
           <input id="newStudentName" type="text" required placeholder="e.g., Santos, Miguel Angelo" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 text-[#1E293B] focus:outline-none focus:border-[#0A1D42]" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="newStudentProgram" class="block text-[12px] font-semibold text-[#334155] mb-1">Program</label>
+            <label for="newStudentProgram" class="block text-[12px] font-medium text-[#334155] mb-1">Program</label>
             <select id="newStudentProgram" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 text-[#1E293B] bg-white focus:outline-none focus:border-[#0A1D42]">
               <option value="BSIT">BSIT</option>
               <option value="BSBA">BSBA</option>
@@ -647,7 +644,7 @@
             </select>
           </div>
           <div>
-            <label for="newStudentStatus" class="block text-[12px] font-semibold text-[#334155] mb-1">Status</label>
+            <label for="newStudentStatus" class="block text-[12px] font-medium text-[#334155] mb-1">Status</label>
             <select id="newStudentStatus" class="w-full border border-[#E2E8F0] rounded-[6px] px-3 py-2 text-[#1E293B] bg-white focus:outline-none focus:border-[#0A1D42]">
               <option value="For Review">For Review</option>
               <option value="Approved">Approved</option>
@@ -656,8 +653,8 @@
           </div>
         </div>
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" data-close-modal="addStudentModal" class="px-3.5 py-2 rounded-[6px] border border-[#E2E8F0] text-[#475569] font-medium hover:bg-[#F8FAFC]">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-[6px] bg-[#0A1D42] hover:bg-[#152E5E] text-white font-medium">Add Student</button>
+          <button type="button" data-close-modal="addStudentModal" class="btn-secondary">Cancel</button>
+          <button type="submit" class="tactile-btn tactile-btn-primary">Add Student</button>
         </div>
       </form>
     </div>
@@ -665,345 +662,58 @@
 
   <!-- ==================== CREATE REPORT MODAL ==================== -->
   <div id="createReportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4">
-    <div class="bg-white rounded-[10px] border border-[#E5E9F0] shadow-xl w-full max-w-[440px] p-5">
+    <div data-modal-card class="bg-white rounded-[10px] border border-[#E5E9F0] shadow-xl w-full max-w-[440px] p-5">
       <div class="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
         <h3 class="text-[15px] font-bold text-[#0A1D42]">Registrar Summary Report</h3>
-        <button type="button" data-close-modal="createReportModal" class="text-[#64748B] hover:text-[#0A1D42] p-1">✕</button>
+        <button type="button" data-close-modal="createReportModal" class="text-[#64748B] hover:text-[#0A1D42] p-1" aria-label="Close modal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div class="mt-4 space-y-2.5 text-[12.5px] text-[#334155]">
-        <p class="text-[#64748B]">Preview of current campus metrics and recent applications ready for export:</p>
-        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[8px] p-3.5 space-y-1.5">
-          <div class="flex justify-between"><span class="text-[#64748B]">Campus</span><span class="font-semibold text-[#0A1D42]">ACLC College Ormoc City</span></div>
-          <div class="flex justify-between"><span class="text-[#64748B]">Total Students</span><span id="repTotalStudents" class="font-semibold text-[#0A1D42]">2,486</span></div>
-          <div class="flex justify-between"><span class="text-[#64748B]">Enrolled This Semester</span><span class="font-semibold text-[#0A1D42]">1,932</span></div>
-          <div class="flex justify-between"><span class="text-[#64748B]">Pending Applications</span><span id="repPendingApps" class="font-semibold text-[#0A1D42]">124</span></div>
-          <div class="flex justify-between"><span class="text-[#64748B]">Outstanding Balance</span><span class="font-semibold text-[#0A1D42]">₱486,250</span></div>
+      <div class="mt-4 text-[13px] text-[#334155]">
+        <div class="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
+          <div class="py-2 flex justify-between"><span class="text-[#64748B]">Campus</span><span class="font-semibold text-[#0A1D42]">ACLC College Ormoc City</span></div>
+          <div class="py-2 flex justify-between"><span class="text-[#64748B]">Total Students</span><span id="repTotalStudents" class="font-semibold text-[#0A1D42] tabular-nums">0</span></div>
+          <div class="py-2 flex justify-between"><span class="text-[#64748B]">Enrolled This Semester</span><span id="repEnrolledStudents" class="font-semibold text-[#0A1D42] tabular-nums">0</span></div>
+          <div class="py-2 flex justify-between"><span class="text-[#64748B]">Pending Applications</span><span id="repPendingApps" class="font-semibold text-[#0A1D42] tabular-nums">0</span></div>
+          <div class="py-2 flex justify-between"><span class="text-[#64748B]">Outstanding Balance</span><span id="repOutstandingBalance" class="font-semibold text-[#0A1D42] tabular-nums">₱0</span></div>
         </div>
       </div>
       <div class="mt-5 flex items-center justify-end gap-2 text-[12.5px]">
-        <button type="button" data-close-modal="createReportModal" class="px-3.5 py-2 rounded-[6px] border border-[#E2E8F0] text-[#475569] font-medium hover:bg-[#F8FAFC]">Close</button>
-        <button id="downloadCsvBtn" type="button" class="px-4 py-2 rounded-[6px] bg-[#C82333] hover:bg-[#A71D2A] text-white font-medium">Download CSV</button>
+        <button type="button" data-close-modal="createReportModal" class="btn-secondary">Close</button>
+        <button id="downloadCsvBtn" type="button" class="tactile-btn tactile-btn-green !bg-[#107C41] hover:!bg-[#0B5E31] text-white">Download Excel</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== REGISTRAR ADMIN LOGIN GATE ==================== -->
+  <div id="loginGate" class="fixed inset-0 z-[60] hidden items-center justify-center bg-[#071A3E] p-4">
+    <div class="bg-white rounded-[12px] shadow-2xl w-full max-w-[380px] p-6 space-y-5">
+      <div class="flex flex-col items-center text-center">
+        <img
+          src="assets/aclc-logo.webp"
+          alt="ACLC College Ormoc City Seal"
+          class="w-[74px] h-[74px] rounded-full object-cover [clip-path:circle(47.5%_at_50%_50%)]"
+        />
+        <h2 class="mt-3 text-[18px] font-bold text-[#0A1D42]">Registrar Admin Portal</h2>
+        <p class="text-[12.5px] text-[#64748B]">ACLC College Ormoc City</p>
+      </div>
+      <form id="loginForm" class="space-y-3.5 text-[13px]">
+        <div>
+          <label for="loginUsername" class="block text-[12px] font-medium text-[#334155] mb-1">Registrar Email</label>
+          <input id="loginUsername" type="email" required placeholder="registrar@aclc-ormoc.edu.ph" class="w-full border border-[#CBD5E1] rounded-[6px] px-3 py-2 text-[#0F172A] focus:outline-none focus:border-[#0A1D42]" />
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-[12px] font-medium text-[#334155] mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full border border-[#CBD5E1] rounded-[6px] px-3 py-2 text-[#0F172A] focus:outline-none focus:border-[#0A1D42]" />
+        </div>
+        <p id="loginError" class="hidden text-[12px] text-[#DC2626] font-medium"></p>
+        <button type="submit" class="tactile-btn tactile-btn-primary w-full">Sign In</button>
+      </form>
     </div>
   </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#0A1D42] text-white text-[12.5px] font-medium px-4 py-2.5 rounded-[8px] shadow-lg"></div>
 
-  <script>
-    // =========================================================================
-    // 1. STATE & DATA
-    // =========================================================================
-    let totalStudentsCount = 2486;
-    let pendingAppsCount = 124;
-    let nextStudentSeq = 106;
-
-    const applications = [
-      { name: 'Dela Cruz, Maria Angelica', id: '2025-000101', program: 'BSIT', date: 'May 20, 2025', status: 'For Review' },
-      { name: 'Villanueva, John Paolo', id: '2025-000102', program: 'BSBA', date: 'May 19, 2025', status: 'For Review' },
-      { name: 'Reyes, Lady Shane', id: '2025-000103', program: 'BSIT', date: 'May 18, 2025', status: 'Approved' },
-      { name: 'Manlangit, Kyle Andrei', id: '2025-000104', program: 'BSED', date: 'May 17, 2025', status: 'Incomplete' },
-      { name: 'Torres, Patricia Mae', id: '2025-000105', program: 'BSBA', date: 'May 16, 2025', status: 'Approved' },
-    ];
-
-    const statusBadgeMap = {
-      'For Review': 'bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB]',
-      'Approved': 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]',
-      'Incomplete': 'bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C]',
-    };
-
-    const enrollmentDatasets = {
-      thisYear: [
-        { m: 'Jan', e: 1000, w: 110 },
-        { m: 'Feb', e: 1210, w: 130 },
-        { m: 'Mar', e: 1310, w: 140 },
-        { m: 'Apr', e: 1450, w: 150 },
-        { m: 'May', e: 1720, w: 170 },
-        { m: 'Jun', e: 1880, w: 180 },
-        { m: 'Jul', e: 1980, w: 180 },
-        { m: 'Aug', e: 2060, w: 180 },
-        { m: 'Sep', e: 2050, w: 180 },
-        { m: 'Oct', e: 1980, w: 170 },
-        { m: 'Nov', e: 1900, w: 160 },
-        { m: 'Dec', e: 1700, w: 150 },
-      ],
-      lastYear: [
-        { m: 'Jan', e: 920, w: 100 },
-        { m: 'Feb', e: 1080, w: 120 },
-        { m: 'Mar', e: 1200, w: 130 },
-        { m: 'Apr', e: 1360, w: 140 },
-        { m: 'May', e: 1580, w: 160 },
-        { m: 'Jun', e: 1720, w: 165 },
-        { m: 'Jul', e: 1810, w: 170 },
-        { m: 'Aug', e: 1890, w: 160 },
-        { m: 'Sep', e: 1850, w: 165 },
-        { m: 'Oct', e: 1790, w: 155 },
-        { m: 'Nov', e: 1690, w: 145 },
-        { m: 'Dec', e: 1540, w: 140 },
-      ],
-      '2023-2024': [
-        { m: 'Jan', e: 840, w: 95 },
-        { m: 'Feb', e: 970, w: 105 },
-        { m: 'Mar', e: 1110, w: 115 },
-        { m: 'Apr', e: 1220, w: 125 },
-        { m: 'May', e: 1410, w: 140 },
-        { m: 'Jun', e: 1560, w: 150 },
-        { m: 'Jul', e: 1640, w: 155 },
-        { m: 'Aug', e: 1710, w: 150 },
-        { m: 'Sep', e: 1680, w: 145 },
-        { m: 'Oct', e: 1600, w: 140 },
-        { m: 'Nov', e: 1510, w: 130 },
-        { m: 'Dec', e: 1390, w: 125 },
-      ],
-    };
-
-    // =========================================================================
-    // 2. RENDER RECENT APPLICATIONS TABLE
-    // =========================================================================
-    function renderApplications(query = '') {
-      const tbody = document.getElementById('applicationsTableBody');
-      const empty = document.getElementById('emptyAppsState');
-      const q = query.trim().toLowerCase();
-
-      const filtered = applications.filter((a) =>
-        a.name.toLowerCase().includes(q) ||
-        a.id.toLowerCase().includes(q) ||
-        a.program.toLowerCase().includes(q) ||
-        a.status.toLowerCase().includes(q)
-      );
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-
-      empty.classList.add('hidden');
-      tbody.innerHTML = filtered.map((app, idx) => `
-        <tr class="h-[46px] ${idx % 2 === 0 ? 'bg-[#F8FAFC]' : 'bg-[#E2E8F0]'} hover:bg-[#CBD5E1]/70 transition-colors">
-          <td class="py-[10px] px-3.5 font-semibold text-[#0F172A] whitespace-nowrap">${app.name}</td>
-          <td class="py-[10px] px-3.5 font-medium text-[#1E293B] whitespace-nowrap">${app.id}</td>
-          <td class="py-[10px] px-3.5 font-medium text-[#1E293B] whitespace-nowrap">${app.program}</td>
-          <td class="py-[10px] px-3.5 font-medium text-[#1E293B] whitespace-nowrap">${app.date}</td>
-          <td class="py-[10px] px-3.5 text-center whitespace-nowrap">
-            <span class="inline-block min-w-[86px] text-center rounded-[4px] px-[10px] py-[4px] text-[12px] font-semibold leading-tight ${statusBadgeMap[app.status] || statusBadgeMap['For Review']}">
-              ${app.status}
-            </span>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 3. RENDER STACKED VERTICAL BAR CHART
-    // =========================================================================
-    function renderBarChart(datasetKey = 'thisYear') {
-      const data = enrollmentDatasets[datasetKey] || enrollmentDatasets.thisYear;
-      const container = document.getElementById('barsContainer');
-      const tooltip = document.getElementById('barTooltip');
-      const wrapper = document.getElementById('barChartWrapper');
-      const maxVal = 2500;
-
-      container.innerHTML = '';
-
-      data.forEach((item) => {
-        const enrolledPct = Math.min(100, (item.e / maxVal) * 100);
-        const withdrawnPct = Math.min(100 - enrolledPct, (item.w / maxVal) * 100);
-
-        const col = document.createElement('div');
-        col.className = 'relative flex flex-col items-center justify-end h-full flex-1 group cursor-pointer';
-
-        col.innerHTML = `
-          <div class="w-[13px] sm:w-[15px] h-full flex flex-col justify-end items-center">
-            <div class="w-full bg-[#C82333] rounded-t-[2px] transition-all duration-500 ease-out group-hover:brightness-110" style="height: ${withdrawnPct.toFixed(2)}%;"></div>
-            <div class="w-full bg-[#0A1D4D] transition-all duration-500 ease-out group-hover:brightness-125" style="height: ${enrolledPct.toFixed(2)}%;"></div>
-          </div>
-          <span class="absolute -bottom-[20px] text-[10.5px] text-[#64748B] select-none">${item.m}</span>
-        `;
-
-        const showTooltip = (e) => {
-          document.getElementById('btMonth').textContent = item.m;
-          document.getElementById('btEnrolled').textContent = item.e.toLocaleString();
-          document.getElementById('btWithdrawn').textContent = item.w.toLocaleString();
-          document.getElementById('btTotal').textContent = (item.e + item.w).toLocaleString();
-
-          const wrapRect = wrapper.getBoundingClientRect();
-          const colRect = col.getBoundingClientRect();
-          const leftPos = colRect.left - wrapRect.left + colRect.width / 2;
-
-          tooltip.classList.remove('hidden');
-          tooltip.style.left = leftPos > wrapRect.width * 0.7 ? `${leftPos - 142}px` : `${leftPos + 10}px`;
-          tooltip.style.top = '12px';
-        };
-
-        col.addEventListener('mouseenter', showTooltip);
-        col.addEventListener('click', showTooltip);
-        container.appendChild(col);
-      });
-
-      wrapper.addEventListener('mouseleave', () => {
-        tooltip.classList.add('hidden');
-      });
-    }
-
-    // =========================================================================
-    // 4. HELPERS (TOAST, MODALS, CSV EXPORT)
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
-    }
-
-    function openModal(id) {
-      const m = document.getElementById(id);
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function downloadCSV() {
-      const headers = ['Student Name', 'Student ID', 'Program', 'Date Applied', 'Status'];
-      const rows = applications.map((a) => [
-        `"${a.name}"`,
-        a.id,
-        a.program,
-        `"${a.date}"`,
-        a.status,
-      ]);
-      const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'ACLC_Ormoc_Registrar_Report.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('CSV report downloaded');
-    }
-
-    // =========================================================================
-    // 5. INITIALIZATION & EVENT LISTENERS
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      renderBarChart('thisYear');
-      renderApplications();
-
-      // Year Selector
-      document.getElementById('yearSelect').addEventListener('change', (e) => {
-        renderBarChart(e.target.value);
-      });
-
-      // Live Search
-      const searchInput = document.getElementById('globalSearch');
-      searchInput.addEventListener('input', (e) => {
-        renderApplications(e.target.value);
-      });
-
-      // Sidebar Navigation Switching + Breadcrumb Update
-      const navItems = document.querySelectorAll('.nav-item');
-      const breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
-      const sidebar = document.getElementById('sidebar');
-      const backdrop = document.getElementById('mobileBackdrop');
-
-      function closeMobileSidebar() {
-        sidebar.classList.add('-translate-x-full');
-        backdrop.classList.add('hidden');
-      }
-
-      navItems.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          navItems.forEach((b) => {
-            b.classList.remove('bg-[#243554]', 'text-white');
-            b.classList.add('text-[#CBD5E1]', 'hover:bg-white/[0.06]', 'hover:text-white');
-            b.querySelector('.nav-indicator').classList.add('hidden');
-          });
-          btn.classList.add('bg-[#243554]', 'text-white');
-          btn.classList.remove('text-[#CBD5E1]', 'hover:bg-white/[0.06]', 'hover:text-white');
-          btn.querySelector('.nav-indicator').classList.remove('hidden');
-
-          const sectionName = btn.getAttribute('data-nav');
-          breadcrumbCurrent.textContent = sectionName;
-          closeMobileSidebar();
-        });
-      });
-
-      // Mobile Drawer
-      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-        sidebar.classList.remove('-translate-x-full');
-        backdrop.classList.remove('hidden');
-      });
-      backdrop.addEventListener('click', closeMobileSidebar);
-
-      // Notification Dropdown
-      const notifBtn = document.getElementById('notifBtn');
-      const notifDropdown = document.getElementById('notifDropdown');
-      notifBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        notifDropdown.classList.toggle('hidden');
-      });
-      document.addEventListener('click', () => notifDropdown.classList.add('hidden'));
-
-      // Modals
-      document.getElementById('openAddStudentBtn').addEventListener('click', () => openModal('addStudentModal'));
-      document.getElementById('openCreateReportBtn').addEventListener('click', () => {
-        document.getElementById('repTotalStudents').textContent = totalStudentsCount.toLocaleString();
-        document.getElementById('repPendingApps').textContent = pendingAppsCount.toLocaleString();
-        openModal('createReportModal');
-      });
-
-      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
-      });
-
-      // Add Student Form Submission
-      document.getElementById('addStudentForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('newStudentName').value.trim();
-        const program = document.getElementById('newStudentProgram').value;
-        const status = document.getElementById('newStudentStatus').value;
-        if (!name) return;
-
-        const newId = `2025-000${nextStudentSeq++}`;
-        const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        applications.unshift({ name, id: newId, program, date: today, status });
-
-        totalStudentsCount += 1;
-        if (status === 'For Review' || status === 'Incomplete') {
-          pendingAppsCount += 1;
-        }
-
-        document.getElementById('kpiTotalStudents').textContent = totalStudentsCount.toLocaleString();
-        document.getElementById('kpiPendingApps').textContent = pendingAppsCount.toLocaleString();
-
-        renderApplications(searchInput.value);
-        e.target.reset();
-        closeModal('addStudentModal');
-        showToast(`Added ${name} (${newId})`);
-      });
-
-      // Download CSV
-      document.getElementById('downloadCsvBtn').addEventListener('click', downloadCSV);
-
-      // Miscellaneous buttons
-      document.getElementById('viewAllAppsBtn').addEventListener('click', () => {
-        searchInput.value = '';
-        renderApplications('');
-        showToast('Showing all recent applications');
-      });
-      document.getElementById('viewCalendarBtn').addEventListener('click', () => showToast('Opening full AY 2025–2026 Academic Calendar'));
-      document.getElementById('profileBtn').addEventListener('click', () => showToast('Signed in as Registrar Admin'));
-    });
-  </script>
 </body>
 </html>

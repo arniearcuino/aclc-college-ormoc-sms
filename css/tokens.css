@@ -1,0 +1,45 @@
+/* ============================================================================
+   Design Tokens — ACLC College Ormoc City Student Management System
+   ============================================================================ */
+:root {
+  /* Brand & Surfaces */
+  --aclc-navy-deep: #071A3E;
+  --aclc-navy: #0A1D42;
+  --aclc-navy-hover: #152E5E;
+  --aclc-navy-active: #243554;
+  --aclc-crimson: #C82333;
+  --aclc-crimson-bright: #D62839;
+  --aclc-crimson-hover: #A71D2A;
+  --aclc-blue: #2563EB;
+
+  /* Neutrals */
+  --surface-page: #F9FAFC;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F8FAFC;
+  --surface-muted: #F1F5F9;
+  --surface-alt-row: #E2E8F0;
+
+  /* Text */
+  --text-primary: #0F172A;
+  --text-heading: #0A1D42;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-quiet: #64748B;
+
+  /* Borders & Shadows */
+  --border-card: rgba(15, 23, 42, 0.22);
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 12px 32px -8px rgba(7, 26, 62, 0.18);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+}

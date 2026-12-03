@@ -1,0 +1,174 @@
+/* ============================================================================
+   Component Styles — Anti-AI Slop Tactile Controls, Drawers, & Tables
+   ============================================================================ */
+
+/* Tactile 3D Primary CTA */
+.tactile-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: transform var(--duration-fast) var(--ease-snappy),
+              background-color var(--duration-fast) ease,
+              box-shadow var(--duration-fast) ease;
+  box-shadow: 0 2px 0 rgba(7, 26, 62, 0.28);
+  cursor: pointer;
+}
+
+.tactile-btn:hover {
+  transform: translateY(-1px);
+}
+
+.tactile-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 rgba(7, 26, 62, 0.2);
+}
+
+.tactile-btn-primary {
+  background-color: var(--aclc-navy);
+  color: #FFFFFF;
+}
+.tactile-btn-primary:hover {
+  background-color: var(--aclc-navy-hover);
+}
+
+.tactile-btn-crimson {
+  background-color: var(--aclc-crimson);
+  color: #FFFFFF;
+  box-shadow: 0 2px 0 rgba(120, 15, 25, 0.35);
+}
+.tactile-btn-crimson:hover {
+  background-color: var(--aclc-crimson-hover);
+}
+
+.tactile-btn-green {
+  background-color: #107C41;
+  color: #FFFFFF;
+  box-shadow: 0 2px 0 rgba(6, 78, 40, 0.35);
+}
+.tactile-btn-green:hover {
+  background-color: #0B5E31;
+}
+
+/* Subtle secondary / ghost button */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-card);
+  background-color: #FFFFFF;
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 13.5px;
+  transition: background-color var(--duration-fast) ease,
+              border-color var(--duration-fast) ease,
+              transform var(--duration-fast) var(--ease-snappy);
+  cursor: pointer;
+}
+.btn-secondary:hover {
+  background-color: var(--surface-subtle);
+  border-color: rgba(15, 23, 42, 0.35);
+}
+.btn-secondary:active {
+  transform: translateY(1px);
+}
+
+/* Segmented Mode Tabs (visually distinct from action buttons) */
+.segmented-tabs {
+  display: inline-flex;
+  padding: 3px;
+  background-color: var(--surface-muted);
+  border-radius: var(--radius-md);
+  gap: 2px;
+}
+
+.segmented-tab {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  cursor: pointer;
+}
+
+.segmented-tab[aria-selected="true"],
+.segmented-tab.is-active {
+  background-color: var(--aclc-navy);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(10, 29, 66, 0.25);
+}
+
+/* Per-panel single-sheet Export Excel accent */
+[data-export-sheet] {
+  background-color: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #065F46;
+  font-weight: 600;
+}
+[data-export-sheet]:hover {
+  background-color: #D1FAE5;
+  border-color: #34D399;
+}
+
+/* Dynamic panel subtle ACLC top accent */
+#dynamicPanel h2 {
+  position: relative;
+  padding-left: 12px;
+}
+#dynamicPanel h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #0A1D42 0%, #C82333 100%);
+}
+
+/* Quick Action Row Button */
+.quick-action-row {
+  transition: border-color var(--duration-fast) ease,
+              background-color var(--duration-fast) ease,
+              transform var(--duration-fast) var(--ease-snappy);
+}
+.quick-action-row:active {
+  transform: translateY(1.5px);
+}
+
+/* Clean Table Surface (No nested card-in-card) */
+.data-table-row {
+  transition: background-color var(--duration-fast) ease;
+}
+
+/* Slide-Over Detail Drawer */
+.drawer-panel {
+  box-shadow: -8px 0 32px rgba(7, 26, 62, 0.16);
+}
+
+/* Clean Accordion for Settings / Progressive Disclosure */
+details.aclc-accordion summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.aclc-accordion summary::-webkit-details-marker {
+  display: none;
+}
+details.aclc-accordion[open] .accordion-chevron {
+  transform: rotate(180deg);
+}
+.accordion-chevron {
+  transition: transform var(--duration-normal) var(--ease-snappy);
+}

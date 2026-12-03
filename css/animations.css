@@ -1,0 +1,78 @@
+/* ============================================================================
+   GPU-Composited Animations & Motion Fallbacks
+   Only animates transform & opacity to avoid layout thrashing.
+   ============================================================================ */
+
+@keyframes aclcFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aclcScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes aclcDrawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.anim-panel-enter {
+  animation: aclcFadeSlideUp var(--duration-normal) var(--ease-out-expo) both;
+}
+
+.anim-modal-enter {
+  animation: aclcScaleIn var(--duration-normal) var(--ease-out-expo) both;
+}
+
+.anim-drawer-enter {
+  animation: aclcDrawerIn 240ms var(--ease-out-expo) both;
+}
+
+/* Bar chart GPU-composited origin */
+.chart-bar-stack {
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+}
+
+/* Running empty-state cat sprite (GPU-composited transform only) */
+@keyframes aclcCatRun {
+  0%, 100% {
+    transform: translateY(0) translateX(-4px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-5px) translateX(4px) rotate(1deg);
+  }
+}
+
+.empty-cat-runner {
+  animation: aclcCatRun 0.85s ease-in-out infinite;
+  will-change: transform;
+  image-rendering: pixelated;
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
