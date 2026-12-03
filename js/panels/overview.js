@@ -119,6 +119,14 @@
           </div>
         </div>
 
+        ${app.emailFrom || app.notes ? `
+          <div class="pt-3 border-t border-[#E2E8F0] space-y-2">
+            <div class="text-[12px] font-bold uppercase tracking-wider text-[#475569]">Applicant Message</div>
+            ${app.emailFrom ? `<div class="text-[12px] text-[#64748B]">From: <span class="text-[#0F172A] font-medium">${esc(app.emailFrom)}</span></div>` : ''}
+            ${app.notes ? `<div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[6px] p-3 text-[13px] text-[#1E293B] whitespace-pre-wrap leading-relaxed">${esc(app.notes)}</div>` : ''}
+          </div>
+        ` : ''}
+
         <div class="pt-4 border-t border-[#E2E8F0] space-y-2.5">
           <div class="text-[12.5px] font-semibold text-[#0A1D42]">Update Application Status</div>
           <div class="flex flex-wrap gap-2">

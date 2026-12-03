@@ -175,7 +175,7 @@
       notify('chart');
     },
 
-    addStudentApplication: function ({ name, program, status }) {
+    addStudentApplication: function ({ name, program, status, notes, emailFrom }) {
       const cleanName = String(name || '').trim();
       if (!cleanName) return null;
 
@@ -187,7 +187,15 @@
         year: 'numeric'
       });
 
-      const appRecord = { name: cleanName, id: newId, program, date: today, status };
+      const appRecord = {
+        name: cleanName,
+        id: newId,
+        program,
+        date: today,
+        status,
+        notes: String(notes || '').trim(),
+        emailFrom: String(emailFrom || '').trim()
+      };
       state.applications.unshift(appRecord);
 
       state.students.unshift({

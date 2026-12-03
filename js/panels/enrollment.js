@@ -105,7 +105,7 @@
                 </thead>
                 <tbody id="enrollTableBody" class="divide-y divide-[#CBD5E1]/70">
                   ${filtered.map((a, idx) => `
-                    <tr class="data-table-row h-[48px] ${idx % 2 === 0 ? 'bg-[#F8FAFC]' : 'bg-[#E2E8F0]'} hover:bg-[#CBD5E1]/70">
+                    <tr data-enroll-app-id="${esc(a.id)}" class="data-table-row cursor-pointer h-[48px] ${idx % 2 === 0 ? 'bg-[#F8FAFC]' : 'bg-[#E2E8F0]'} hover:bg-[#CBD5E1]/70">
                       <td class="py-2.5 px-4 font-semibold text-[#0F172A]">${esc(a.name)}</td>
                       <td class="py-2.5 px-4 tabular-nums text-[#1E293B]">${esc(a.id)}</td>
                       <td class="py-2.5 px-4 text-[#1E293B]">${esc(a.program)}</td>
@@ -133,6 +133,17 @@
     container.querySelector('#enrollClearBtn')?.addEventListener('click', () => {
       statusFilter = 'All';
       render(container);
+    });
+
+    container.querySelectorAll('tr[data-enroll-app-id]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        const appId = row.getAttribute('data-enroll-app-id');
+        const app = ACLC.store.getState().applications.find((a) => a.id === appId);
+        if (app && ACLC.panels.Overview && typeof ACLC.panels.Overview.openApplicationDrawer === 'function') {
+          ACLC.panels.Overview.openApplicationDrawer(app);
+        }
+      });
     });
 
     container.querySelectorAll('[data-enroll-sort]').forEach((btn) => {

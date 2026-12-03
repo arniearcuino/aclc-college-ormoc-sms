@@ -469,7 +469,11 @@
               return;
             }
 
-            const created = ACLC.store.addStudentApplication(parsed);
+            const created = ACLC.store.addStudentApplication({
+              ...parsed,
+              notes: String(msg.body || '').trim(),
+              emailFrom: String(msg.from || '').trim()
+            });
             if (created) {
               imported += 1;
               ACLC.store.addNotification({
