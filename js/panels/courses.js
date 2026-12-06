@@ -48,11 +48,14 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span>Add Course</span>
             </button>
-            <div class="segmented-tabs" role="tablist" aria-label="Program filter">
-              ${['All', ...(state.settings.programs || ['BSIT', 'BSBA', 'BSED'])].map((p) => `
-                <button type="button" role="tab" aria-selected="${progFilter === p}" data-course-prog="${esc(p)}" class="segmented-tab ${progFilter === p ? 'is-active' : ''}">${esc(p)}</button>
-              `).join('')}
-            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="segmented-tabs flex-wrap" role="tablist" aria-label="Program filter">
+            ${['All', ...(state.settings.programs || ['BSIT', 'BSBA', 'BSED'])].map((p) => `
+              <button type="button" role="tab" aria-selected="${progFilter === p}" data-course-prog="${esc(p)}" class="segmented-tab ${progFilter === p ? 'is-active' : ''}">${esc(p)}</button>
+            `).join('')}
           </div>
         </div>
 
