@@ -524,19 +524,16 @@
             const targetName = normName(parsed.name);
             const targetProg = String(parsed.program || '').trim().toUpperCase();
             const senderEmail = extractEmail(msg.from);
-            // Deduplicate only if same name + program AND same sender email (if sender email is known)
-            const existingMatch =
+            // 1. Always skip if a student with this name is already Enrolled in the database
+            // 2. Otherwise (e.g. still For Review / Pending), deduplicate only if same sender email
+            const existingEnrolled = (st.students || []).find((s) =>
+              s.status === 'Enrolled' && normName(s.name) === targetName
+            );
+            const existingMatch = existingEnrolled ||
               (st.applications || []).find((a) => {
                 const sameIdentity = normName(a.name) === targetName && String(a.program || '').trim().toUpperCase() === targetProg;
                 if (!sameIdentity) return false;
                 const prevSender = extractEmail(a.emailFrom);
-                return !senderEmail || !prevSender || prevSender === senderEmail;
-              }) ||
-              (st.students || []).find((s) => {
-                const sameIdentity = normName(s.name) === targetName && String(s.program || '').trim().toUpperCase() === targetProg;
-                if (!sameIdentity) return false;
-                const linkedApp = (st.applications || []).find((a) => a.id === s.id);
-                const prevSender = extractEmail((linkedApp && linkedApp.emailFrom) || '');
                 return !senderEmail || !prevSender || prevSender === senderEmail;
               });
 
