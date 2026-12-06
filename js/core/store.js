@@ -703,6 +703,14 @@
       notify('notifications');
     },
 
+    dismissNotification: function (id) {
+      const before = (state.notifications || []).length;
+      state.notifications = (state.notifications || []).filter((n) => n.id !== id);
+      if (state.notifications.length === before) return false;
+      notify('notifications');
+      return true;
+    },
+
     clearAllToCleanSlate: function () {
       const currentNav = state.activeNav;
       state = createInitialState(false);

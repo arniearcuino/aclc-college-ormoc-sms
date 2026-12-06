@@ -102,7 +102,7 @@
       badge.classList.remove('hidden');
       badge.textContent = String(items.length);
       list.innerHTML = items.map((n) => `
-        <button type="button" data-notif-nav="${esc(n.nav || 'Enrollment')}" data-notif-sid="${esc(n.studentId || '')}" class="w-full text-left px-4 py-2.5 hover:bg-[#F8FAFC] transition-colors cursor-pointer">
+        <button type="button" data-notif-id="${esc(n.id)}" data-notif-nav="${esc(n.nav || 'Enrollment')}" data-notif-sid="${esc(n.studentId || '')}" class="w-full text-left px-4 py-2.5 hover:bg-[#F8FAFC] transition-colors cursor-pointer">
           <p class="font-semibold text-[#0A1D42]">${esc(n.title)}</p>
           <p class="text-[#64748B] mt-0.5">${esc(n.message)}</p>
         </button>
@@ -110,8 +110,12 @@
 
       list.querySelectorAll('[data-notif-nav]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          const notifId = btn.getAttribute('data-notif-id') || '';
           const targetNav = btn.getAttribute('data-notif-nav') || 'Enrollment';
           const sid = btn.getAttribute('data-notif-sid') || '';
+          if (notifId && ACLC.store.dismissNotification) {
+            ACLC.store.dismissNotification(notifId);
+          }
           document.getElementById('notifDropdown')?.classList.add('hidden');
           const navBtn = document.querySelector(`.nav-item[data-nav="${targetNav}"]`);
           if (navBtn) navBtn.click();
