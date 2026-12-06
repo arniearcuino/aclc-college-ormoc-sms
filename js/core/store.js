@@ -682,7 +682,9 @@
     },
 
     clearAllToCleanSlate: function () {
-      state = createDefaultSeed();
+      const currentNav = state.activeNav;
+      state = createInitialState(false);
+      state.activeNav = currentNav || 'Overview';
       preImportSnapshot = null;
       savePersistedState(state);
       notify('import');
