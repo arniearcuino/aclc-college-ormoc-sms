@@ -427,6 +427,8 @@
       let yearNum = 1;
       let sectionLetter = '';
 
+      const stripEdgeSyms = (s) => String(s || '').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+
       // Match degree code with optional -2 / -2B suffix (e.g., BSCS, BSIT-2, BSBA-2B)
       const parseProgToken = (tok) => {
         const clean = stripEdgeSyms(tok).toUpperCase();
