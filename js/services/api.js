@@ -408,7 +408,7 @@
       return result;
     },
 
-    parseGmailEnrollmentSubject: function (subject, fallbackName) {
+    parseGmailEnrollmentSubject: function (subject, fallbackName, bodyText) {
       const prefix = (ACLC.env && ACLC.env.GMAIL_SUBJECT_PREFIX) || '[ACLC-ENROLL]';
       const barePrefix = prefix.replace(/^\[|\]$/g, '');
       const raw = String(subject || '').trim();
@@ -420,21 +420,50 @@
       } else {
         return null;
       }
-      const parts = rest.split(/\s*[-–|:]\s*/);
-      const programs = (ACLC.store.getState().settings.programs || ['BSIT', 'BSBA', 'BSED']);
+
+      const programs = (ACLC.store.getState().settings.programs || ['BSIT', 'BSBA', 'BSED']).map((p) => String(p).toUpperCase());
       let program = programs[0] || 'BSIT';
       let name = fallbackName || 'New Applicant';
-      if (parts.length >= 2) {
-        const candProg = parts[0].trim().toUpperCase();
-        if (programs.includes(candProg)) {
-          program = candProg;
-          name = parts.slice(1).join(' - ').trim() || name;
-        } else {
+
+      // Check structured body fields if present (Name: ..., Program: ...)
+      const bodyStr = String(bodyText || '');
+      const bodyProgMatch = bodyStr.match(/^\s*(?:program|course)\s*[:\-]\s*([A-Za-z0-9_-]+)/im);
+      const bodyNameMatch = bodyStr.match(/^\s*(?:name|student|applicant)\s*[:\-]\s*([^\r\n]+)/im);
+
+      // 1. Try explicit delimiters (-, –, |, :) or comma-separated Program, Name
+      const delimParts = rest.split(/\s*(?:[-–|:]|,(?=\s*[A-Za-z]))\s*/).filter(Boolean);
+      const progIdx = delimParts.findIndex((p) => programs.includes(p.trim().toUpperCase()));
+      if (progIdx !== -1) {
+        program = delimParts[progIdx].trim().toUpperCase();
+        const remaining = delimParts.filter((_, i) => i !== progIdx).join(', ').trim();
+        if (remaining) name = remaining;
+      } else {
+        // 2. Space-separated fallback: e.g. "BSIT Lawrence Cortes" or "Lawrence Cortes BSIT"
+        const words = rest.split(/\s+/).filter(Boolean);
+        if (words.length >= 2) {
+          const firstUpper = words[0].replace(/[,:;]+$/, '').toUpperCase();
+          const lastUpper = words[words.length - 1].replace(/[,:;]+$/, '').toUpperCase();
+          if (programs.includes(firstUpper)) {
+            program = firstUpper;
+            name = words.slice(1).join(' ').replace(/^[,:\-\s]+/, '').trim() || name;
+          } else if (programs.includes(lastUpper)) {
+            program = lastUpper;
+            name = words.slice(0, -1).join(' ').replace(/[,:\-\s]+$/, '').trim() || name;
+          } else if (rest) {
+            name = rest;
+          }
+        } else if (rest) {
           name = rest;
         }
-      } else if (rest) {
-        name = rest;
       }
+
+      if (bodyProgMatch && programs.includes(bodyProgMatch[1].trim().toUpperCase())) {
+        program = bodyProgMatch[1].trim().toUpperCase();
+      }
+      if (bodyNameMatch && bodyNameMatch[1].trim()) {
+        name = bodyNameMatch[1].trim();
+      }
+
       return { name, program, status: 'For Review' };
     },
 
@@ -456,7 +485,7 @@
         let duplicatesSkipped = 0;
         const normName = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
         messages.forEach((msg) => {
-          const parsed = ACLC.api.parseGmailEnrollmentSubject(msg.subject, msg.name || msg.from);
+          const parsed = ACLC.api.parseGmailEnrollmentSubject(msg.subject, msg.name || msg.from, msg.body);
           if (parsed) {
             const st = ACLC.store.getState();
             const targetName = normName(parsed.name);

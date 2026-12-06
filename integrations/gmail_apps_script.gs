@@ -29,12 +29,24 @@ function doGet(e) {
     for (var j = 0; j < msgs.length; j++) {
       var m = msgs[j];
       if (!m.isUnread()) continue;
+      var subj = m.getSubject() || '';
+      var body = (m.getPlainBody() || '').slice(0, 1000);
+      var cleanSubj = subj.replace(/^\[?ACLC-ENROLL\]?\s*[-:,]?\s*/i, '').trim();
+      var tokens = cleanSubj.split(/\s*[,\-|:]\s*|\s+/).filter(Boolean);
+      var parsedProg = '';
+      var parsedName = '';
+      if (tokens.length >= 2 && /^[A-Za-z]{2,8}$/.test(tokens[0])) {
+        parsedProg = tokens[0].toUpperCase();
+        parsedName = tokens.slice(1).join(' ').trim();
+      }
       messages.push({
         id: m.getId(),
-        subject: m.getSubject(),
+        subject: subj,
+        program: parsedProg,
+        name: parsedName,
         from: m.getFrom(),
         date: m.getDate().toISOString(),
-        body: m.getPlainBody().slice(0, 1000)
+        body: body
       });
       // Mark read only after reading for the webapp request
       m.markRead();
