@@ -410,9 +410,16 @@
 
     parseGmailEnrollmentSubject: function (subject, fallbackName) {
       const prefix = (ACLC.env && ACLC.env.GMAIL_SUBJECT_PREFIX) || '[ACLC-ENROLL]';
+      const barePrefix = prefix.replace(/^\[|\]$/g, '');
       const raw = String(subject || '').trim();
-      if (!raw.toUpperCase().startsWith(prefix.toUpperCase())) return null;
-      const rest = raw.slice(prefix.length).trim();
+      let rest = '';
+      if (raw.toUpperCase().startsWith(prefix.toUpperCase())) {
+        rest = raw.slice(prefix.length).trim();
+      } else if (barePrefix && raw.toUpperCase().startsWith(barePrefix.toUpperCase())) {
+        rest = raw.slice(barePrefix.length).trim();
+      } else {
+        return null;
+      }
       const parts = rest.split(/\s*[-–|:]\s*/);
       const programs = (ACLC.store.getState().settings.programs || ['BSIT', 'BSBA', 'BSED']);
       let program = programs[0] || 'BSIT';
