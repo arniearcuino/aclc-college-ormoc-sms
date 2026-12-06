@@ -421,35 +421,54 @@
         return null;
       }
 
-      const programs = (ACLC.store.getState().settings.programs || ['BSIT', 'BSBA', 'BSED']).map((p) => String(p).toUpperCase());
-      let program = programs[0] || 'BSIT';
+      const knownPrograms = (ACLC.store.getState().settings.programs || ['BSIT', 'BSBA', 'BSED']).map((p) => String(p).toUpperCase());
+      let program = knownPrograms[0] || 'BSIT';
       let name = fallbackName || 'New Applicant';
+      let yearNum = 1;
+      let sectionLetter = '';
+
+      // Match degree code with optional -2 / -2B suffix (e.g., BSCS, BSIT-2, BSBA-2B)
+      const parseProgToken = (tok) => {
+        const clean = stripEdgeSyms(tok).toUpperCase();
+        const m = clean.match(/^([A-Z]{2,8})(?:-([1-4])([A-Z]?))?$/);
+        if (!m) return null;
+        const base = m[1];
+        const isKnown = knownPrograms.includes(base);
+        const looksLikeDegree = /^(?:BS[A-Z]{1,6}|BA[A-Z]{1,5}|AB[A-Z]{1,5}|BE[A-Z]{1,5}|ACT|BTVTED)$/.test(base);
+        if (!isKnown && !looksLikeDegree) return null;
+        return { base, yr: m[2] ? Number(m[2]) : 1, sec: m[3] || '' };
+      };
 
       // Check structured body fields if present (Name: ..., Program: ...)
       const bodyStr = String(bodyText || '');
       const bodyProgMatch = bodyStr.match(/^\s*(?:program|course)\s*[:\-]\s*([A-Za-z0-9_-]+)/im);
       const bodyNameMatch = bodyStr.match(/^\s*(?:name|student|applicant)\s*[:\-]\s*([^\r\n]+)/im);
 
-      const stripEdgeSyms = (s) => String(s || '').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
-
-      // 1. Try explicit delimiters (-, –, |, :) or comma-separated Program, Name
-      const delimParts = rest.split(/\s*(?:[-–|:]|,(?=\s*[A-Za-z]))\s*/).filter(Boolean);
-      const progIdx = delimParts.findIndex((p) => programs.includes(stripEdgeSyms(p).toUpperCase()));
+      // 1. Try explicit delimiters (-, –, |, :) or comma-separated Program, Name (preserving -2B on course token)
+      const delimParts = rest.split(/\s*(?:[|:]|,(?=\s*[A-Za-z])|\s+[-–]\s+)\s*/).filter(Boolean);
+      const progIdx = delimParts.findIndex((p) => Boolean(parseProgToken(p)));
       if (progIdx !== -1) {
-        program = stripEdgeSyms(delimParts[progIdx]).toUpperCase();
+        const parsedTok = parseProgToken(delimParts[progIdx]);
+        program = parsedTok.base;
+        yearNum = parsedTok.yr;
+        sectionLetter = parsedTok.sec;
         const remaining = delimParts.filter((_, i) => i !== progIdx).join(', ').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').trim();
         if (remaining) name = remaining;
       } else {
-        // 2. Space-separated fallback: strip stray symbols attached to course word (e.g. "BSIT- Lawrence Cortes" or "-BSIT")
+        // 2. Space-separated fallback: e.g. "BSCS-2B Lawrence Cortes" or "BSIT Lawrence Cortes"
         const words = rest.split(/\s+/).filter(Boolean);
         if (words.length >= 2) {
-          const firstUpper = stripEdgeSyms(words[0]).toUpperCase();
-          const lastUpper = stripEdgeSyms(words[words.length - 1]).toUpperCase();
-          if (programs.includes(firstUpper)) {
-            program = firstUpper;
+          const firstTok = parseProgToken(words[0]);
+          const lastTok = parseProgToken(words[words.length - 1]);
+          if (firstTok) {
+            program = firstTok.base;
+            yearNum = firstTok.yr;
+            sectionLetter = firstTok.sec;
             name = words.slice(1).join(' ').replace(/^[^A-Za-z0-9]+/, '').trim() || name;
-          } else if (programs.includes(lastUpper)) {
-            program = lastUpper;
+          } else if (lastTok) {
+            program = lastTok.base;
+            yearNum = lastTok.yr;
+            sectionLetter = lastTok.sec;
             name = words.slice(0, -1).join(' ').replace(/[^A-Za-z0-9]+$/, '').trim() || name;
           } else if (rest) {
             name = rest;
@@ -459,14 +478,19 @@
         }
       }
 
-      if (bodyProgMatch && programs.includes(bodyProgMatch[1].trim().toUpperCase())) {
-        program = bodyProgMatch[1].trim().toUpperCase();
+      if (bodyProgMatch) {
+        const bTok = parseProgToken(bodyProgMatch[1]);
+        if (bTok) {
+          program = bTok.base;
+          if (bTok.yr) yearNum = bTok.yr;
+          if (bTok.sec) sectionLetter = bTok.sec;
+        }
       }
       if (bodyNameMatch && bodyNameMatch[1].trim()) {
         name = bodyNameMatch[1].trim();
       }
 
-      return { name, program, status: 'For Review' };
+      return { name, program, yearNum, sectionLetter, status: 'For Review' };
     },
 
     fetchGmailApplications: async function () {
@@ -486,15 +510,33 @@
         let imported = 0;
         let duplicatesSkipped = 0;
         const normName = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const extractEmail = (v) => {
+          const s = String(v || '').trim().toLowerCase();
+          const m = s.match(/<([^>]+)>/);
+          return (m ? m[1] : s).trim();
+        };
         messages.forEach((msg) => {
           const parsed = ACLC.api.parseGmailEnrollmentSubject(msg.subject, msg.name || msg.from, msg.body);
           if (parsed) {
             const st = ACLC.store.getState();
             const targetName = normName(parsed.name);
             const targetProg = String(parsed.program || '').trim().toUpperCase();
+            const senderEmail = extractEmail(msg.from);
+            // Deduplicate only if same name + program AND same sender email (if sender email is known)
             const existingMatch =
-              (st.applications || []).find((a) => normName(a.name) === targetName && String(a.program || '').trim().toUpperCase() === targetProg) ||
-              (st.students || []).find((s) => normName(s.name) === targetName && String(s.program || '').trim().toUpperCase() === targetProg);
+              (st.applications || []).find((a) => {
+                const sameIdentity = normName(a.name) === targetName && String(a.program || '').trim().toUpperCase() === targetProg;
+                if (!sameIdentity) return false;
+                const prevSender = extractEmail(a.emailFrom);
+                return !senderEmail || !prevSender || prevSender === senderEmail;
+              }) ||
+              (st.students || []).find((s) => {
+                const sameIdentity = normName(s.name) === targetName && String(s.program || '').trim().toUpperCase() === targetProg;
+                if (!sameIdentity) return false;
+                const linkedApp = (st.applications || []).find((a) => a.id === s.id);
+                const prevSender = extractEmail((linkedApp && linkedApp.emailFrom) || '');
+                return !senderEmail || !prevSender || prevSender === senderEmail;
+              });
 
             if (existingMatch) {
               duplicatesSkipped += 1;

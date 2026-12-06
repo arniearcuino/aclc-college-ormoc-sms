@@ -74,7 +74,7 @@
   function recomputeKpisAndChart() {
     state.kpis.totalStudents = state.students.length;
     state.kpis.enrolledThisSemester = state.students.filter((s) => s.status === 'Enrolled' || s.status === 'Approved').length;
-    state.kpis.pendingApplications = state.applications.filter((a) => a.status === 'For Review' || a.status === 'Incomplete').length;
+    state.kpis.pendingApplications = state.applications.filter((a) => a.status === 'For Review').length;
     state.kpis.outstandingBalance = state.payments
       .filter((p) => p.status !== 'Cleared')
       .reduce((sum, p) => sum + Number(p.amount || 0), 0);
@@ -175,9 +175,38 @@
       notify('chart');
     },
 
-    addStudentApplication: function ({ name, program, status, notes, emailFrom }) {
+    addStudentApplication: function ({ name, program, status, notes, emailFrom, yearNum, sectionLetter }) {
       const cleanName = String(name || '').trim();
       if (!cleanName) return null;
+
+      const cleanProg = String(program || 'BSIT').trim().toUpperCase() || 'BSIT';
+      state.settings.programs = state.settings.programs || [];
+      if (!state.settings.programs.includes(cleanProg)) {
+        state.settings.programs.push(cleanProg);
+      }
+
+      const yr = Number(yearNum) >= 1 && Number(yearNum) <= 4 ? Number(yearNum) : 1;
+      const yearLabels = { 1: '1st Year', 2: '2nd Year', 3: '3rd Year', 4: '4th Year' };
+      const yearLabel = yearLabels[yr] || '1st Year';
+
+      let assignedSection = '';
+      if (sectionLetter) {
+        assignedSection = `${cleanProg}-${yr}${String(sectionLetter).trim().toUpperCase()}`;
+      } else {
+        // Automatic alphabetical section balancing (A, B, C...) based on available course capacity
+        const prefix = `${cleanProg}-${yr}`;
+        const matchingCourses = (state.courses || [])
+          .filter((c) => String(c.section || '').toUpperCase().startsWith(prefix))
+          .sort((a, b) => String(a.section).localeCompare(String(b.section)));
+        const available = matchingCourses.find((c) => (Number(c.enrolled) || 0) < (Number(c.capacity) || 45));
+        if (available) {
+          assignedSection = available.section;
+        } else if (matchingCourses.length > 0) {
+          assignedSection = matchingCourses[0].section;
+        } else {
+          assignedSection = `${prefix}A`;
+        }
+      }
 
       const ayPrefix = String((state.settings && state.settings.academicYear) || '2025-2026').split('-')[0] || '2025';
       const newId = `${ayPrefix}-${String(state.nextStudentSeq++).padStart(6, '0')}`;
@@ -190,7 +219,7 @@
       const appRecord = {
         name: cleanName,
         id: newId,
-        program,
+        program: cleanProg,
         date: today,
         status,
         notes: String(notes || '').trim(),
@@ -201,19 +230,12 @@
       state.students.unshift({
         id: newId,
         name: cleanName,
-        program,
-        year: '1st Year',
-        section: `${program}-1A`,
+        program: cleanProg,
+        year: yearLabel,
+        section: assignedSection,
         email: `${newId.toLowerCase()}@aclc-ormoc.edu.ph`,
         status: status === 'Approved' ? 'Enrolled' : status
       });
-
-      state.kpis.totalStudents += 1;
-      if (status === 'For Review' || status === 'Incomplete') {
-        state.kpis.pendingApplications += 1;
-      } else if (status === 'Approved') {
-        state.kpis.enrolledThisSemester += 1;
-      }
 
       recomputeKpisAndChart();
       notify('applications');

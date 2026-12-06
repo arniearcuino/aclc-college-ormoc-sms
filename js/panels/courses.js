@@ -81,7 +81,12 @@
                       <td class="py-2.5 px-4 text-[#1E293B]">${esc(c.section)}</td>
                       <td class="py-2.5 px-4 text-[#334155] tabular-nums">${esc(c.schedule)} · ${esc(c.room)}</td>
                       <td class="py-2.5 px-4 text-[#1E293B]">${esc(c.instructor)}</td>
-                      <td class="py-2.5 px-4 text-right font-semibold tabular-nums ${c.enrolled >= c.capacity ? 'text-[#DC2626]' : 'text-[#0A1D42]'}">${c.enrolled}/${c.capacity}</td>
+                      <td class="py-2.5 px-4 text-right font-semibold tabular-nums">
+                        ${c.enrolled > c.capacity
+                          ? `<span class="inline-block rounded-[4px] px-2 py-0.5 text-[12px] font-bold bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626]">${c.enrolled}/${c.capacity}</span>`
+                          : `<span class="${c.enrolled === c.capacity ? 'text-[#DC2626]' : 'text-[#0A1D42]'}">${c.enrolled}/${c.capacity}</span>`
+                        }
+                      </td>
                     </tr>
                   `).join('')}
                 </tbody>

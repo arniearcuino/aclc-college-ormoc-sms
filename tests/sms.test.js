@@ -350,10 +350,10 @@ test('exportSingleSheetExcel exports only the selected sheet and importWorkbookD
   assert.equal(studentsOnlyXml.includes('ss:Name="Payments"'), false);
 
   const kpis = context.ACLC.store.getState().kpis;
-  // From demoSeed: 7 students, 5 Enrolled, 3 pending apps (2 For Review + 1 Incomplete), 2 Pending payments (3200 + 2850 = 6050)
+  // From demoSeed: 7 students, 5 Enrolled, 2 pending apps (2 For Review; Incomplete excluded), 2 Pending payments (3200 + 2850 = 6050)
   assert.equal(kpis.totalStudents, 7);
   assert.equal(kpis.enrolledThisSemester, 5);
-  assert.equal(kpis.pendingApplications, 3);
+  assert.equal(kpis.pendingApplications, 2);
   assert.equal(kpis.outstandingBalance, 6050);
 });
 
