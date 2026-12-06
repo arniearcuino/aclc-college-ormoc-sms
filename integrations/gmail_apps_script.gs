@@ -32,7 +32,9 @@ function doGet(e) {
       var subj = m.getSubject() || '';
       var body = (m.getPlainBody() || '').slice(0, 1000);
       var cleanSubj = subj.replace(/^\[?ACLC-ENROLL\]?\s*[-:,]?\s*/i, '').trim();
-      var tokens = cleanSubj.split(/\s*[,\-|:]\s*|\s+/).filter(Boolean);
+      var tokens = cleanSubj.split(/\s*[,\-|:]\s*|\s+/).map(function (t) {
+        return t.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+      }).filter(Boolean);
       var parsedProg = '';
       var parsedName = '';
       if (tokens.length >= 2 && /^[A-Za-z]{2,8}$/.test(tokens[0])) {

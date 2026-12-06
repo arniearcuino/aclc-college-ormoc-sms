@@ -430,25 +430,27 @@
       const bodyProgMatch = bodyStr.match(/^\s*(?:program|course)\s*[:\-]\s*([A-Za-z0-9_-]+)/im);
       const bodyNameMatch = bodyStr.match(/^\s*(?:name|student|applicant)\s*[:\-]\s*([^\r\n]+)/im);
 
+      const stripEdgeSyms = (s) => String(s || '').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+
       // 1. Try explicit delimiters (-, –, |, :) or comma-separated Program, Name
       const delimParts = rest.split(/\s*(?:[-–|:]|,(?=\s*[A-Za-z]))\s*/).filter(Boolean);
-      const progIdx = delimParts.findIndex((p) => programs.includes(p.trim().toUpperCase()));
+      const progIdx = delimParts.findIndex((p) => programs.includes(stripEdgeSyms(p).toUpperCase()));
       if (progIdx !== -1) {
-        program = delimParts[progIdx].trim().toUpperCase();
-        const remaining = delimParts.filter((_, i) => i !== progIdx).join(', ').trim();
+        program = stripEdgeSyms(delimParts[progIdx]).toUpperCase();
+        const remaining = delimParts.filter((_, i) => i !== progIdx).join(', ').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').trim();
         if (remaining) name = remaining;
       } else {
-        // 2. Space-separated fallback: e.g. "BSIT Lawrence Cortes" or "Lawrence Cortes BSIT"
+        // 2. Space-separated fallback: strip stray symbols attached to course word (e.g. "BSIT- Lawrence Cortes" or "-BSIT")
         const words = rest.split(/\s+/).filter(Boolean);
         if (words.length >= 2) {
-          const firstUpper = words[0].replace(/[,:;]+$/, '').toUpperCase();
-          const lastUpper = words[words.length - 1].replace(/[,:;]+$/, '').toUpperCase();
+          const firstUpper = stripEdgeSyms(words[0]).toUpperCase();
+          const lastUpper = stripEdgeSyms(words[words.length - 1]).toUpperCase();
           if (programs.includes(firstUpper)) {
             program = firstUpper;
-            name = words.slice(1).join(' ').replace(/^[,:\-\s]+/, '').trim() || name;
+            name = words.slice(1).join(' ').replace(/^[^A-Za-z0-9]+/, '').trim() || name;
           } else if (programs.includes(lastUpper)) {
             program = lastUpper;
-            name = words.slice(0, -1).join(' ').replace(/[,:\-\s]+$/, '').trim() || name;
+            name = words.slice(0, -1).join(' ').replace(/[^A-Za-z0-9]+$/, '').trim() || name;
           } else if (rest) {
             name = rest;
           }
