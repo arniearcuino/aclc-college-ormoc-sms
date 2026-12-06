@@ -457,7 +457,7 @@
         const remaining = delimParts.filter((_, i) => i !== progIdx).join(', ').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').trim();
         if (remaining) name = remaining;
       } else {
-        // 2. Space-separated fallback: e.g. "BSCS-2B Lawrence Cortes" or "BSIT Lawrence Cortes"
+        // 2. Space-separated fallback: e.g. "BSCS-2B Juan Dela Cruz" or "BSIT Maria Santos"
         const words = rest.split(/\s+/).filter(Boolean);
         if (words.length >= 2) {
           const firstTok = parseProgToken(words[0]);
